@@ -152,6 +152,17 @@ workflow) matter less here.
 - **No seed data yet.** Seed data needs a deployed backend; it will be added with
   credentials.
 
+## Data model additions (expanded features)
+
+| Model | Purpose |
+| --- | --- |
+| `Donation` / `DonorBudget` | Monetary and physical contributions, plus optional category-level budget priorities. |
+| `CommunitySurvey` | Ground-level survey with demographics, needs, verification status and computed priority. |
+| `AuditLog` | Record of survey, donation, allocation, claim and delivery actions. |
+
+New custom mutations: `recordDonation`, `submitSurvey`, `reviewSurvey`, `allocateSurvey`.
+New roles: `DONOR` and `COORDINATOR` (alongside `POINT`, `SHELTER`, `VOLUNTEER`).
+
 ## 7. Verifying without AWS credentials
 
 ```bash

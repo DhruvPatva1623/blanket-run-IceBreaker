@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { PutCommand } from "@aws-sdk/lib-dynamodb";
-import { amplifyFields, ddb, queryIndex, table, type NeedItem, type PickupItem, type StockItem } from "./db";
+import { amplifyFields, ddb, newVerificationCode, queryIndex, table, type NeedItem, type PickupItem, type StockItem } from "./db";
 
 /**
  * Stock at a point that is not already promised to an OPEN or CLAIMED pickup.
@@ -66,6 +66,7 @@ export async function matchNeed(need: NeedItem, quantity: number): Promise<Picku
       quantity: step.quantity,
       status: "OPEN",
       needChanged: false,
+      verificationCode: newVerificationCode(),
     };
     await ddb.send(
       new PutCommand({

@@ -5,8 +5,9 @@ import { useBoard } from "../hooks/useBoard";
 import { PickupCard } from "../components/PickupCard";
 import { EmptyState } from "../components/EmptyState";
 import { Notice } from "../components/Notice";
+import { SurveyPanel } from "../components/SurveyPanel";
 
-type Tab = "open" | "mine";
+type Tab = "open" | "mine" | "surveys";
 
 export function VolunteerScreen({ userId }: { userId: string }) {
   const board = useBoard();
@@ -28,6 +29,7 @@ export function VolunteerScreen({ userId }: { userId: string }) {
     [board.pickups, userId],
   );
   const activeMine = mine.filter((p) => p.status === "CLAIMED").length;
+  const mySurveys = board.surveys.filter((survey) => survey.submittedBy === userId).length;
 
   async function act(pickupId: string, run: () => Promise<Outcome>) {
     setBusyId(pickupId);
@@ -41,17 +43,24 @@ export function VolunteerScreen({ userId }: { userId: string }) {
 
   const claim = (id: string) => act(id, () => runAction(client.mutations.claimPickup({ pickupId: id })));
   const release = (id: string) => act(id, () => runAction(client.mutations.releasePickup({ pickupId: id })));
-  const deliver = (id: string) => act(id, () => runAction(client.mutations.markDelivered({ pickupId: id })));
+  const deliver = (id: string) => {
+    const recipientName = window.prompt("Recipient / community representative name (for delivery acknowledgement):");
+    if (recipientName === null) return;
+    act(id, () =>
+      runAction(client.mutations.markDelivered({ pickupId: id, recipientName: recipientName.trim() || undefined })),
+    );
+  };
 
   const list = tab === "open" ? open : mine;
 
   return (
     <section className="space-y-4">
-      <div role="tablist" className="grid grid-cols-2 rounded-xl bg-stone-200 p-1 text-sm font-semibold">
+      <div role="tablist" className="grid grid-cols-3 rounded-xl bg-stone-200 p-1 text-xs font-semibold">
         {(
           [
-            ["open", `Open pickups (${open.length})`],
+            ["open", `Open (${open.length})`],
             ["mine", `My pickups (${activeMine})`],
+            ["surveys", `Surveys (${mySurveys})`],
           ] as const
         ).map(([value, label]) => (
           <button
@@ -71,13 +80,15 @@ export function VolunteerScreen({ userId }: { userId: string }) {
       )}
       {board.error && <Notice text={board.error} tone="error" />}
 
-      {board.loading ? (
+      {tab === "surveys" ? (
+        <SurveyPanel userId={userId} />
+      ) : board.loading ? (
         <p className="text-center text-sm text-stone-500">Loading…</p>
       ) : list.length === 0 ? (
         tab === "open" ? (
-          <EmptyState title="Nothing to pick up right now" hint="New pickups appear here as soon as a shelter posts a need." />
+          <EmptyState title="Nothing to pick up right now" hint="New pickups appear here as soon as a need is matched." />
         ) : (
-          <EmptyState title="You haven't claimed anything yet" hint="Claim a pickup from the Open pickups tab." />
+          <EmptyState title="You haven't claimed anything yet" hint="Claim a pickup from the Open tab." />
         )
       ) : (
         list.map((pickup) => {

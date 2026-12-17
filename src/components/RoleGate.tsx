@@ -7,6 +7,8 @@ import { Notice } from "./Notice";
 import { PointScreen } from "../screens/PointScreen";
 import { ShelterScreen } from "../screens/ShelterScreen";
 import { VolunteerScreen } from "../screens/VolunteerScreen";
+import { DonorScreen } from "../screens/DonorScreen";
+import { CoordinatorScreen } from "../screens/CoordinatorScreen";
 
 type RoleGateProps = { user?: AuthUser; signOut?: () => void };
 
@@ -57,6 +59,8 @@ export function RoleGate({ user, signOut }: RoleGateProps) {
       {role === "POINT" && <PointScreen userId={userId} displayName={profile.displayName} />}
       {role === "SHELTER" && <ShelterScreen userId={userId} displayName={profile.displayName} />}
       {role === "VOLUNTEER" && <VolunteerScreen userId={userId} />}
+      {role === "DONOR" && <DonorScreen userId={userId} displayName={profile.displayName} />}
+      {role === "COORDINATOR" && <CoordinatorScreen />}
     </Shell>
   );
 }

@@ -1,6 +1,6 @@
 import { UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import type { Schema } from "../../data/resource";
-import { callerSub, ddb, fail, getRole, isConditionFailure, ok, table } from "../shared/db";
+import { callerSub, ddb, fail, getProfile, isConditionFailure, newVerificationCode, ok, table, writeAudit } from "../shared/db";
 
 /**
  * Claim a pickup for the calling volunteer.
@@ -15,7 +15,8 @@ export const handler: Schema["claimPickup"]["functionHandler"] = async (event) =
   const sub = callerSub(event);
   const { pickupId } = event.arguments;
 
-  if ((await getRole(sub)) !== "VOLUNTEER") {
+  const profile = await getProfile(sub);
+  if (profile.role !== "VOLUNTEER") {
     return fail("FORBIDDEN", "Only volunteers can claim pickups.", { pickupId });
   }
 
@@ -24,7 +25,8 @@ export const handler: Schema["claimPickup"]["functionHandler"] = async (event) =
       new UpdateCommand({
         TableName: table("PICKUP"),
         Key: { id: pickupId },
-        UpdateExpression: "SET #status = :claimed, claimedBy = :sub, needChanged = :false, updatedAt = :now",
+        UpdateExpression:
+          "SET #status = :claimed, claimedBy = :sub, needChanged = :false, updatedAt = :now, verificationCode = if_not_exists(verificationCode, :code)",
         // The whole point: only succeeds if nobody claimed it before us.
         ConditionExpression: "attribute_exists(id) AND #status = :open",
         ExpressionAttributeNames: { "#status": "status" },
@@ -34,6 +36,7 @@ export const handler: Schema["claimPickup"]["functionHandler"] = async (event) =
           ":sub": sub,
           ":false": false,
           ":now": new Date().toISOString(),
+          ":code": newVerificationCode(),
         },
       }),
     );
@@ -44,5 +47,12 @@ export const handler: Schema["claimPickup"]["functionHandler"] = async (event) =
     throw err;
   }
 
+  await writeAudit({
+    actorId: sub,
+    actorName: profile.displayName ?? "Volunteer",
+    action: "PICKUP_CLAIMED",
+    entityType: "Pickup",
+    entityId: pickupId,
+  });
   return ok({ pickupId, message: "Pickup claimed." });
 };

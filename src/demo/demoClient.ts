@@ -10,10 +10,21 @@
  * or `vite --mode demo`). The real app uses AppSync, Cognito and Lambda.
  */
 
-type Role = "POINT" | "SHELTER" | "VOLUNTEER";
-type ItemType = "BLANKET" | "JACKET";
+type Role = "POINT" | "SHELTER" | "VOLUNTEER" | "DONOR" | "COORDINATOR";
+type ItemType =
+  | "BLANKET"
+  | "JACKET"
+  | "WHEAT"
+  | "RICE"
+  | "FRUITS"
+  | "NOTEBOOKS"
+  | "SANITARY"
+  | "MEDICINES"
+  | "CLOTHES";
 type NeedStatus = "OPEN" | "FILLED" | "CANCELLED";
 type PickupStatus = "OPEN" | "CLAIMED" | "DELIVERED";
+type DonationCategory = "FOOD_ESSENTIALS" | "WINTER_CLOTHING" | "EDUCATION" | "HYGIENE" | "HEALTHCARE";
+type SurveyStatus = "PENDING" | "VERIFIED" | "REJECTED";
 
 type Timestamps = { createdAt: string; updatedAt: string };
 
@@ -38,6 +49,12 @@ type StockRow = Timestamps & {
   pointId: string;
   itemType: ItemType;
   count: number;
+  description?: string | null;
+  condition?: string | null;
+  expiryDate?: string | null;
+  targetBeneficiary?: string | null;
+  reserved?: number | null;
+  distributed?: number | null;
   owner: string;
 };
 
@@ -59,6 +76,73 @@ type PickupRow = Timestamps & {
   status: PickupStatus;
   claimedBy: string | null;
   needChanged: boolean;
+  surveyId?: string | null;
+  substituteFor?: ItemType | null;
+  verificationCode?: string | null;
+  recipientName?: string | null;
+  deliveredAt?: string | null;
+};
+
+type DonationRow = Timestamps & {
+  id: string;
+  donorId: string;
+  donorName: string;
+  donationType: "MONETARY" | "PHYSICAL";
+  amount?: number | null;
+  category?: DonationCategory | null;
+  itemType?: ItemType | null;
+  quantity?: number | null;
+  pointId?: string | null;
+  note?: string | null;
+  utilizedAmount?: number | null;
+};
+
+type DonorBudgetRow = Timestamps & {
+  id: string;
+  donorId: string;
+  donorName: string;
+  category: DonationCategory;
+  priority: number;
+  budgetAmount: number;
+};
+
+type SurveyRow = Timestamps & {
+  id: string;
+  communityName: string;
+  locationText: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  households: number;
+  children?: number | null;
+  elderly?: number | null;
+  women?: number | null;
+  livingConditions?: string | null;
+  foodNeed?: boolean | null;
+  educationNeed?: boolean | null;
+  healthcareNeed?: boolean | null;
+  hygieneNeed?: boolean | null;
+  needItemType: ItemType;
+  needQuantity: number;
+  notes?: string | null;
+  submittedBy: string;
+  submittedByName: string;
+  status: SurveyStatus;
+  priorityScore?: number | null;
+  priorityLevel?: number | null;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+  reviewNote?: string | null;
+};
+
+type AuditLogRow = Timestamps & {
+  id: string;
+  actorId: string;
+  actorName: string;
+  action: string;
+  entityType: string;
+  entityId?: string | null;
+  details?: string | null;
+  timestamp: string;
 };
 
 type Store = {
@@ -68,6 +152,10 @@ type Store = {
   stock: StockRow[];
   needs: NeedRow[];
   pickups: PickupRow[];
+  donations: DonationRow[];
+  donorBudgets: DonorBudgetRow[];
+  surveys: SurveyRow[];
+  auditLogs: AuditLogRow[];
 };
 
 type ActionResult = {
@@ -76,6 +164,7 @@ type ActionResult = {
   message?: string;
   pickupId?: string;
   needId?: string;
+  surveyId?: string;
 };
 
 type Handlers = {
@@ -85,7 +174,7 @@ type Handlers = {
 
 const STORAGE_KEY = "blanket-run-demo-v1";
 const CHANNEL_NAME = "blanket-run-demo";
-const STORE_VERSION = 1;
+const STORE_VERSION = 2;
 
 export const DEMO_ACCOUNTS: { role: Role; userId: string; name: string; label: string; blurb: string }[] = [
   {
@@ -93,21 +182,35 @@ export const DEMO_ACCOUNTS: { role: Role; userId: string; name: string; label: s
     userId: "demo-point-1",
     name: "Hope Collection Point",
     label: "Collection point",
-    blurb: "I hold donated blankets and jackets.",
+    blurb: "Manage inventory held at a collection point.",
   },
   {
     role: "SHELTER",
     userId: "demo-shelter-1",
     name: "Sunrise Shelter",
     label: "Shelter",
-    blurb: "I need items for the people I serve.",
+    blurb: "Post, edit and cancel item needs.",
   },
   {
     role: "VOLUNTEER",
     userId: "demo-volunteer-1",
     name: "Aarav (Volunteer)",
     label: "Volunteer",
-    blurb: "I move items from points to shelters.",
+    blurb: "Survey communities and deliver allocated items.",
+  },
+  {
+    role: "DONOR",
+    userId: "demo-donor-1",
+    name: "Meera (Donor)",
+    label: "Donor",
+    blurb: "Contribute money or items and track your impact.",
+  },
+  {
+    role: "COORDINATOR",
+    userId: "demo-coordinator-1",
+    name: "Priya (Coordinator)",
+    label: "Coordinator",
+    blurb: "Verify surveys, prioritize communities and allocate stock.",
   },
 ];
 
@@ -140,6 +243,8 @@ function seedStore(): Store {
       row({ id: "demo-point-1", role: "POINT" as Role, displayName: "Hope Collection Point", owner: "demo-point-1" }),
       row({ id: "demo-shelter-1", role: "SHELTER" as Role, displayName: "Sunrise Shelter", owner: "demo-shelter-1" }),
       row({ id: "demo-volunteer-1", role: "VOLUNTEER" as Role, displayName: "Aarav (Volunteer)", owner: "demo-volunteer-1" }),
+      row({ id: "demo-donor-1", role: "DONOR" as Role, displayName: "Meera (Donor)", owner: "demo-donor-1" }),
+      row({ id: "demo-coordinator-1", role: "COORDINATOR" as Role, displayName: "Priya (Coordinator)", owner: "demo-coordinator-1" }),
     ],
     points: [
       row({
@@ -160,10 +265,16 @@ function seedStore(): Store {
       }),
     ],
     stock: [
-      row({ id: "seed-stock-1", pointId: "seed-point-1", itemType: "BLANKET" as ItemType, count: 60, owner: "demo-point-1" }),
-      row({ id: "seed-stock-2", pointId: "seed-point-1", itemType: "JACKET" as ItemType, count: 5, owner: "demo-point-1" }),
-      row({ id: "seed-stock-3", pointId: "seed-point-2", itemType: "BLANKET" as ItemType, count: 25, owner: "demo-point-2" }),
-      row({ id: "seed-stock-4", pointId: "seed-point-2", itemType: "JACKET" as ItemType, count: 20, owner: "demo-point-2" }),
+      row({ id: "seed-stock-1", pointId: "seed-point-1", itemType: "BLANKET" as ItemType, count: 60, reserved: 0, distributed: 0, owner: "demo-point-1" }),
+      row({ id: "seed-stock-2", pointId: "seed-point-1", itemType: "JACKET" as ItemType, count: 5, reserved: 0, distributed: 5, owner: "demo-point-1" }),
+      row({ id: "seed-stock-3", pointId: "seed-point-2", itemType: "BLANKET" as ItemType, count: 25, reserved: 0, distributed: 0, owner: "demo-point-2" }),
+      row({ id: "seed-stock-4", pointId: "seed-point-2", itemType: "JACKET" as ItemType, count: 20, reserved: 0, distributed: 0, owner: "demo-point-2" }),
+      row({ id: "seed-stock-5", pointId: "seed-point-1", itemType: "WHEAT" as ItemType, count: 5, reserved: 0, distributed: 0, owner: "demo-point-1" }),
+      row({ id: "seed-stock-6", pointId: "seed-point-1", itemType: "RICE" as ItemType, count: 30, reserved: 0, distributed: 0, owner: "demo-point-1" }),
+      row({ id: "seed-stock-7", pointId: "seed-point-1", itemType: "FRUITS" as ItemType, count: 20, reserved: 0, distributed: 0, owner: "demo-point-1" }),
+      row({ id: "seed-stock-8", pointId: "seed-point-1", itemType: "NOTEBOOKS" as ItemType, count: 100, reserved: 0, distributed: 0, owner: "demo-point-1" }),
+      row({ id: "seed-stock-9", pointId: "seed-point-1", itemType: "SANITARY" as ItemType, count: 50, reserved: 0, distributed: 0, owner: "demo-point-1" }),
+      row({ id: "seed-stock-10", pointId: "seed-point-1", itemType: "MEDICINES" as ItemType, count: 20, reserved: 0, distributed: 0, owner: "demo-point-1" }),
     ],
     needs: [
       row({
@@ -209,6 +320,7 @@ function seedStore(): Store {
         status: "OPEN" as PickupStatus,
         claimedBy: null,
         needChanged: false,
+        verificationCode: "BRK001",
       }),
       row({
         id: "seed-pickup-2",
@@ -219,6 +331,7 @@ function seedStore(): Store {
         status: "OPEN" as PickupStatus,
         claimedBy: null,
         needChanged: false,
+        verificationCode: "BRK002",
       }),
       row({
         id: "seed-pickup-3",
@@ -229,6 +342,7 @@ function seedStore(): Store {
         status: "OPEN" as PickupStatus,
         claimedBy: null,
         needChanged: false,
+        verificationCode: "BRK003",
       }),
       row({
         id: "seed-pickup-4",
@@ -239,6 +353,7 @@ function seedStore(): Store {
         status: "CLAIMED" as PickupStatus,
         claimedBy: "demo-volunteer-1",
         needChanged: true,
+        verificationCode: "BRK004",
       }),
       row({
         id: "seed-pickup-5",
@@ -249,6 +364,207 @@ function seedStore(): Store {
         status: "DELIVERED" as PickupStatus,
         claimedBy: "demo-volunteer-1",
         needChanged: false,
+        verificationCode: "BRK005",
+        recipientName: "Sunrise Shelter representative",
+        deliveredAt: "2026-12-16T15:30:00.000Z",
+      }),
+    ],
+    donations: [
+      row({
+        id: "seed-donation-1",
+        donorId: "demo-donor-1",
+        donorName: "Meera (Donor)",
+        donationType: "MONETARY" as const,
+        amount: 100000,
+        category: "FOOD_ESSENTIALS" as DonationCategory,
+        utilizedAmount: 75000,
+        note: "Winter drive contribution",
+      }),
+      row({
+        id: "seed-donation-2",
+        donorId: "demo-donor-1",
+        donorName: "Meera (Donor)",
+        donationType: "MONETARY" as const,
+        amount: 50000,
+        category: "WINTER_CLOTHING" as DonationCategory,
+        utilizedAmount: 0,
+        note: "Blanket and winter clothing budget",
+      }),
+      row({
+        id: "seed-donation-3",
+        donorId: "demo-donor-1",
+        donorName: "Meera (Donor)",
+        donationType: "PHYSICAL" as const,
+        itemType: "BLANKET" as ItemType,
+        quantity: 10,
+        pointId: "seed-point-1",
+        utilizedAmount: 0,
+        note: "Dropped at Hope Collection Point",
+      }),
+    ],
+    donorBudgets: [
+      row({
+        id: "seed-budget-1",
+        donorId: "demo-donor-1",
+        donorName: "Meera (Donor)",
+        category: "FOOD_ESSENTIALS" as DonationCategory,
+        priority: 1,
+        budgetAmount: 100000,
+      }),
+      row({
+        id: "seed-budget-2",
+        donorId: "demo-donor-1",
+        donorName: "Meera (Donor)",
+        category: "WINTER_CLOTHING" as DonationCategory,
+        priority: 2,
+        budgetAmount: 50000,
+      }),
+      row({
+        id: "seed-budget-3",
+        donorId: "demo-donor-1",
+        donorName: "Meera (Donor)",
+        category: "EDUCATION" as DonationCategory,
+        priority: 3,
+        budgetAmount: 25000,
+      }),
+    ],
+    surveys: [
+      row({
+        id: "seed-survey-1",
+        communityName: "Vatva Slum Colony",
+        locationText: "Near Vatva railway crossing",
+        latitude: 22.97,
+        longitude: 72.6,
+        households: 120,
+        children: 60,
+        elderly: 25,
+        women: 55,
+        livingConditions: "poor drainage, no clean water supply",
+        foodNeed: true,
+        educationNeed: true,
+        healthcareNeed: true,
+        hygieneNeed: false,
+        needItemType: "WHEAT" as ItemType,
+        needQuantity: 10,
+        notes: "Families need food essentials; children need notebooks.",
+        submittedBy: "demo-volunteer-1",
+        submittedByName: "Aarav (Volunteer)",
+        status: "VERIFIED" as SurveyStatus,
+        priorityScore: 560,
+        priorityLevel: 1,
+        reviewedBy: "demo-coordinator-1",
+        reviewedAt: "2026-12-16T12:00:00.000Z",
+        reviewNote: "Verified during field visit.",
+      }),
+      row({
+        id: "seed-survey-2",
+        communityName: "Ranip East Basti",
+        locationText: "Behind Ranip bus stand",
+        latitude: 23.05,
+        longitude: 72.58,
+        households: 80,
+        children: 35,
+        elderly: 10,
+        women: 40,
+        livingConditions: "temporary shelters, shared toilets",
+        foodNeed: true,
+        educationNeed: false,
+        healthcareNeed: false,
+        hygieneNeed: true,
+        needItemType: "BLANKET" as ItemType,
+        needQuantity: 10,
+        submittedBy: "demo-volunteer-1",
+        submittedByName: "Aarav (Volunteer)",
+        status: "VERIFIED" as SurveyStatus,
+        priorityScore: 420,
+        priorityLevel: 2,
+        reviewedBy: "demo-coordinator-1",
+        reviewedAt: "2026-12-16T12:05:00.000Z",
+      }),
+      row({
+        id: "seed-survey-3",
+        communityName: "Odhav Riverside Settlement",
+        locationText: "Near Odhav canal",
+        latitude: 23.02,
+        longitude: 72.64,
+        households: 60,
+        children: 20,
+        elderly: 8,
+        women: 25,
+        livingConditions: "unsafe tents near river",
+        foodNeed: false,
+        educationNeed: false,
+        healthcareNeed: true,
+        hygieneNeed: false,
+        needItemType: "MEDICINES" as ItemType,
+        needQuantity: 15,
+        notes: "Fever and cold cases reported.",
+        submittedBy: "demo-volunteer-1",
+        submittedByName: "Aarav (Volunteer)",
+        status: "PENDING" as SurveyStatus,
+      }),
+      row({
+        id: "seed-survey-4",
+        communityName: "Duplicate entry",
+        locationText: "Vatva",
+        households: 10,
+        children: 0,
+        elderly: 0,
+        women: 0,
+        livingConditions: "",
+        foodNeed: false,
+        educationNeed: false,
+        healthcareNeed: false,
+        hygieneNeed: false,
+        needItemType: "BLANKET" as ItemType,
+        needQuantity: 2,
+        submittedBy: "demo-volunteer-1",
+        submittedByName: "Aarav (Volunteer)",
+        status: "REJECTED" as SurveyStatus,
+        reviewedBy: "demo-coordinator-1",
+        reviewedAt: "2026-12-16T12:10:00.000Z",
+        reviewNote: "Duplicate of an existing survey.",
+      }),
+    ],
+    auditLogs: [
+      row({
+        id: "seed-audit-1",
+        actorId: "demo-donor-1",
+        actorName: "Meera (Donor)",
+        action: "DONATION_RECORDED",
+        entityType: "Donation",
+        details: "Monetary donation of 100000",
+        timestamp: "2026-12-16T10:00:00.000Z",
+      }),
+      row({
+        id: "seed-audit-2",
+        actorId: "demo-volunteer-1",
+        actorName: "Aarav (Volunteer)",
+        action: "SURVEY_SUBMITTED",
+        entityType: "CommunitySurvey",
+        entityId: "seed-survey-1",
+        details: "Survey for Vatva Slum Colony",
+        timestamp: "2026-12-16T11:00:00.000Z",
+      }),
+      row({
+        id: "seed-audit-3",
+        actorId: "demo-coordinator-1",
+        actorName: "Priya (Coordinator)",
+        action: "SURVEY_VERIFIED",
+        entityType: "CommunitySurvey",
+        entityId: "seed-survey-1",
+        details: "Vatva Slum Colony verified with priority score 560",
+        timestamp: "2026-12-16T12:00:00.000Z",
+      }),
+      row({
+        id: "seed-audit-4",
+        actorId: "demo-volunteer-1",
+        actorName: "Aarav (Volunteer)",
+        action: "PICKUP_DELIVERED",
+        entityType: "Pickup",
+        entityId: "seed-pickup-5",
+        details: "5 jackets delivered to Sunrise Shelter representative",
+        timestamp: "2026-12-16T15:30:00.000Z",
       }),
     ],
   };
@@ -324,6 +640,52 @@ function fail(code: string, message: string, extra: Partial<ActionResult> = {}):
   return { ok: false, code, message, ...extra };
 }
 
+const SUBSTITUTES: Record<string, ItemType[]> = {
+  BLANKET: ["JACKET", "CLOTHES"],
+  JACKET: ["BLANKET", "CLOTHES"],
+  CLOTHES: ["BLANKET", "JACKET"],
+  WHEAT: ["FRUITS", "RICE"],
+  RICE: ["WHEAT", "FRUITS"],
+  FRUITS: ["WHEAT", "RICE"],
+  NOTEBOOKS: [],
+  SANITARY: [],
+  MEDICINES: [],
+};
+
+function newVerificationCode() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "";
+  for (let i = 0; i < 6; i++) code += alphabet[Math.floor(Math.random() * alphabet.length)];
+  return code;
+}
+
+function profileOf(store: Store, sub: string) {
+  return store.profiles.find((profile) => profile.id === sub);
+}
+
+function addAudit(
+  store: Store,
+  actorId: string,
+  action: string,
+  entityType: string,
+  entityId?: string,
+  details?: string,
+) {
+  const timestamp = now();
+  store.auditLogs.push({
+    id: uid(),
+    actorId,
+    actorName: profileOf(store, actorId)?.displayName ?? actorId,
+    action,
+    entityType,
+    entityId: entityId ?? null,
+    details: details ?? null,
+    timestamp,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  });
+}
+
 function withStore<T>(fn: (store: Store) => { result: T; changed?: boolean }): T {
   const store = loadStore();
   const { result, changed } = fn(store);
@@ -385,6 +747,7 @@ function matchNeed(store: Store, need: NeedRow, quantity: number): PickupRow[] {
     status: "OPEN",
     claimedBy: null,
     needChanged: false,
+    verificationCode: newVerificationCode(),
     createdAt,
     updatedAt: createdAt,
   }));
@@ -502,6 +865,21 @@ function withdrawOverPromised(store: Store, pointId: string, itemType: ItemType,
   }
 }
 
+function priorityScore(survey: SurveyRow): number {
+  let score = (survey.households ?? 0) * 2;
+  score += (survey.children ?? 0) * 3;
+  score += (survey.elderly ?? 0) * 4;
+  score += (survey.women ?? 0) * 2;
+  if (survey.foodNeed) score += 15;
+  if (survey.healthcareNeed) score += 20;
+  if (survey.educationNeed) score += 10;
+  if (survey.hygieneNeed) score += 10;
+  const conditions = (survey.livingConditions ?? "").toLowerCase();
+  if (/(no |without|unsafe|poor|slum|tent|flood|damaged|kutcha)/.test(conditions)) score += 10;
+  score += Math.min(20, Math.floor((survey.needQuantity ?? 0) / 5));
+  return score;
+}
+
 function modelSubscription() {
   return { subscribe };
 }
@@ -580,6 +958,8 @@ export function createDemoClient() {
             pointId: input.pointId,
             itemType: input.itemType,
             count: input.count,
+            reserved: 0,
+            distributed: 0,
             owner: currentUser,
             createdAt,
             updatedAt: createdAt,
@@ -597,6 +977,18 @@ export function createDemoClient() {
       },
       Pickup: {
         list: modelList((store) => store.pickups),
+      },
+      CommunitySurvey: {
+        list: modelList((store) => store.surveys),
+      },
+      Donation: {
+        list: modelList((store) => store.donations),
+      },
+      DonorBudget: {
+        list: modelList((store) => store.donorBudgets),
+      },
+      AuditLog: {
+        list: modelList((store) => store.auditLogs),
       },
     },
 
@@ -625,7 +1017,9 @@ export function createDemoClient() {
           pickup.status = "CLAIMED";
           pickup.claimedBy = currentUser;
           pickup.needChanged = false;
+          pickup.verificationCode = pickup.verificationCode || newVerificationCode();
           pickup.updatedAt = now();
+          addAudit(store, currentUser, "PICKUP_CLAIMED", "Pickup", pickupId);
           return { result: { data: ok({ pickupId, message: "Pickup claimed." }), errors: [] }, changed: true };
         }),
 
@@ -641,6 +1035,7 @@ export function createDemoClient() {
           pickup.claimedBy = null;
           pickup.needChanged = false;
           pickup.updatedAt = now();
+          addAudit(store, currentUser, "PICKUP_RELEASED", "Pickup", pickupId);
 
           const need = store.needs.find((n) => n.id === pickup.needId);
           if (need?.status !== "OPEN") {
@@ -663,7 +1058,7 @@ export function createDemoClient() {
           };
         }),
 
-      markDelivered: async ({ pickupId }: { pickupId: string }) =>
+      markDelivered: async ({ pickupId, recipientName }: { pickupId: string; recipientName?: string }) =>
         withStore((store) => {
           const pickup = store.pickups.find((p) => p.id === pickupId);
           if (!pickup) {
@@ -696,9 +1091,20 @@ export function createDemoClient() {
 
           const stamp = now();
           stock.count -= pickup.quantity;
+          stock.distributed = (stock.distributed ?? 0) + pickup.quantity;
           stock.updatedAt = stamp;
           pickup.status = "DELIVERED";
+          pickup.deliveredAt = stamp;
+          pickup.recipientName = recipientName?.trim() || null;
           pickup.updatedAt = stamp;
+          addAudit(
+            store,
+            currentUser,
+            "PICKUP_DELIVERED",
+            "Pickup",
+            pickupId,
+            `${pickup.quantity} ${pickup.itemType.toLowerCase()} delivered${pickup.recipientName ? ` to ${pickup.recipientName}` : ""}`,
+          );
 
           const need = store.needs.find((n) => n.id === pickup.needId);
           if (need?.status === "OPEN") {
@@ -772,6 +1178,387 @@ export function createDemoClient() {
           return {
             result: { data: ok({ message: `Stock is now ${item.count}.` }), errors: [] },
             changed: true,
+          };
+        }),
+
+      recordDonation: async (args: {
+        donorName: string;
+        donationType: "MONETARY" | "PHYSICAL";
+        amount?: number | null;
+        category?: DonationCategory | null;
+        itemType?: ItemType | null;
+        quantity?: number | null;
+        pointId?: string | null;
+        note?: string | null;
+        budgets?: { category: DonationCategory; priority: number; budgetAmount: number }[] | null;
+      }) =>
+        withStore((store) => {
+          if (roleOf(store, currentUser) !== "DONOR") {
+            return { result: { data: fail("FORBIDDEN", "Only donors can record donations."), errors: [] } };
+          }
+          const donorName = args.donorName.trim();
+          if (!donorName) {
+            return { result: { data: fail("BAD_INPUT", "Please enter your name."), errors: [] } };
+          }
+          const createdAt = now();
+
+          if (args.donationType === "MONETARY") {
+            if (!args.amount || args.amount <= 0) {
+              return {
+                result: { data: fail("BAD_INPUT", "Amount must be greater than zero."), errors: [] },
+              };
+            }
+            store.donations.push({
+              id: uid(),
+              donorId: currentUser,
+              donorName,
+              donationType: "MONETARY",
+              amount: args.amount,
+              category: args.category ?? null,
+              note: args.note?.trim() || null,
+              utilizedAmount: 0,
+              createdAt,
+              updatedAt: createdAt,
+            });
+            for (const budget of args.budgets ?? []) {
+              if (!budget.category || !budget.budgetAmount || budget.budgetAmount <= 0) continue;
+              store.donorBudgets.push({
+                id: uid(),
+                donorId: currentUser,
+                donorName,
+                category: budget.category,
+                priority: budget.priority ?? 1,
+                budgetAmount: budget.budgetAmount,
+                createdAt,
+                updatedAt: createdAt,
+              });
+            }
+            addAudit(store, currentUser, "DONATION_RECORDED", "Donation", undefined, `Monetary donation of ${args.amount}`);
+            return {
+              result: { data: ok({ message: `Thank you! ₹${args.amount} recorded.` }), errors: [] },
+              changed: true,
+            };
+          }
+
+          if (!args.itemType || !args.quantity || args.quantity < 1) {
+            return {
+              result: { data: fail("BAD_INPUT", "Choose an item and quantity of at least 1."), errors: [] },
+            };
+          }
+          if (!args.pointId) {
+            return {
+              result: { data: fail("BAD_INPUT", "Choose a collection point to receive the items."), errors: [] },
+            };
+          }
+          const point = store.points.find((p) => p.id === args.pointId);
+          if (!point) return { result: { data: fail("NOT_FOUND", "Collection point not found."), errors: [] } };
+
+          store.donations.push({
+            id: uid(),
+            donorId: currentUser,
+            donorName,
+            donationType: "PHYSICAL",
+            itemType: args.itemType,
+            quantity: args.quantity,
+            pointId: args.pointId,
+            note: args.note?.trim() || null,
+            utilizedAmount: 0,
+            createdAt,
+            updatedAt: createdAt,
+          });
+
+          const existing = store.stock.find(
+            (s) => s.pointId === args.pointId && s.itemType === args.itemType,
+          );
+          if (existing) {
+            existing.count += args.quantity;
+            existing.updatedAt = createdAt;
+          } else {
+            store.stock.push({
+              id: uid(),
+              pointId: args.pointId,
+              itemType: args.itemType,
+              count: args.quantity,
+              reserved: 0,
+              distributed: 0,
+              owner: point.owner,
+              createdAt,
+              updatedAt: createdAt,
+            });
+          }
+          addAudit(
+            store,
+            currentUser,
+            "DONATION_RECORDED",
+            "Donation",
+            args.pointId,
+            `Physical donation: ${args.quantity} ${args.itemType}`,
+          );
+          return {
+            result: {
+              data: ok({
+                message: `Thank you! ${args.quantity} ${args.itemType.toLowerCase()} added to ${point.name}.`,
+              }),
+              errors: [],
+            },
+            changed: true,
+          };
+        }),
+
+      submitSurvey: async (args: {
+        communityName: string;
+        locationText: string;
+        latitude?: number | null;
+        longitude?: number | null;
+        households: number;
+        children?: number | null;
+        elderly?: number | null;
+        women?: number | null;
+        livingConditions?: string | null;
+        foodNeed?: boolean | null;
+        educationNeed?: boolean | null;
+        healthcareNeed?: boolean | null;
+        hygieneNeed?: boolean | null;
+        needItemType: ItemType;
+        needQuantity: number;
+        notes?: string | null;
+      }) =>
+        withStore((store) => {
+          if (roleOf(store, currentUser) !== "VOLUNTEER") {
+            return {
+              result: { data: fail("FORBIDDEN", "Only volunteers can submit community surveys."), errors: [] },
+            };
+          }
+          if (!args.communityName.trim() || !args.locationText.trim()) {
+            return {
+              result: { data: fail("BAD_INPUT", "Community name and location are required."), errors: [] },
+            };
+          }
+          if (!args.needQuantity || args.needQuantity < 1) {
+            return { result: { data: fail("BAD_INPUT", "Needed quantity must be at least 1."), errors: [] } };
+          }
+          if (!args.households || args.households < 1) {
+            return { result: { data: fail("BAD_INPUT", "Household estimate must be at least 1."), errors: [] } };
+          }
+          const createdAt = now();
+          const id = uid();
+          store.surveys.push({
+            id,
+            communityName: args.communityName.trim(),
+            locationText: args.locationText.trim(),
+            latitude: args.latitude ?? null,
+            longitude: args.longitude ?? null,
+            households: args.households,
+            children: args.children ?? 0,
+            elderly: args.elderly ?? 0,
+            women: args.women ?? 0,
+            livingConditions: args.livingConditions?.trim() || null,
+            foodNeed: !!args.foodNeed,
+            educationNeed: !!args.educationNeed,
+            healthcareNeed: !!args.healthcareNeed,
+            hygieneNeed: !!args.hygieneNeed,
+            needItemType: args.needItemType,
+            needQuantity: args.needQuantity,
+            notes: args.notes?.trim() || null,
+            submittedBy: currentUser,
+            submittedByName: profileOf(store, currentUser)?.displayName ?? "Volunteer",
+            status: "PENDING",
+            createdAt,
+            updatedAt: createdAt,
+          });
+          addAudit(
+            store,
+            currentUser,
+            "SURVEY_SUBMITTED",
+            "CommunitySurvey",
+            id,
+            `Survey for ${args.communityName.trim()}`,
+          );
+          return {
+            result: {
+              data: ok({ surveyId: id, message: "Survey submitted. It will appear for coordinator verification." }),
+              errors: [],
+            },
+            changed: true,
+          };
+        }),
+
+      reviewSurvey: async (args: { id: string; decision: "APPROVE" | "REJECT"; reviewNote?: string | null }) =>
+        withStore((store) => {
+          if (roleOf(store, currentUser) !== "COORDINATOR") {
+            return { result: { data: fail("FORBIDDEN", "Only coordinators can verify surveys."), errors: [] } };
+          }
+          const survey = store.surveys.find((s) => s.id === args.id);
+          if (!survey) {
+            return { result: { data: fail("NOT_FOUND", "Survey not found.", { surveyId: args.id }), errors: [] } };
+          }
+          if (survey.status !== "PENDING") {
+            return {
+              result: {
+                data: fail("ALREADY_REVIEWED", `This survey is already ${survey.status.toLowerCase()}.`, {
+                  surveyId: args.id,
+                }),
+                errors: [],
+              },
+            };
+          }
+          const stamp = now();
+          survey.reviewedBy = currentUser;
+          survey.reviewedAt = stamp;
+          survey.reviewNote = args.reviewNote?.trim() || null;
+          survey.updatedAt = stamp;
+
+          if (args.decision === "REJECT") {
+            survey.status = "REJECTED";
+            addAudit(
+              store,
+              currentUser,
+              "SURVEY_REJECTED",
+              "CommunitySurvey",
+              survey.id,
+              survey.reviewNote || `Rejected survey for ${survey.communityName}`,
+            );
+            return {
+              result: { data: ok({ surveyId: survey.id, message: "Survey rejected." }), errors: [] },
+              changed: true,
+            };
+          }
+
+          const score = priorityScore(survey);
+          survey.status = "VERIFIED";
+          survey.priorityScore = score;
+          const verified = store.surveys
+            .filter((s) => s.status === "VERIFIED")
+            .sort((a, b) => (b.priorityScore ?? 0) - (a.priorityScore ?? 0) || a.id.localeCompare(b.id));
+          verified.forEach((s, index) => {
+            s.priorityLevel = index + 1;
+            s.updatedAt = stamp;
+          });
+          addAudit(
+            store,
+            currentUser,
+            "SURVEY_VERIFIED",
+            "CommunitySurvey",
+            survey.id,
+            `${survey.communityName} verified with priority score ${score}`,
+          );
+          return {
+            result: {
+              data: ok({
+                surveyId: survey.id,
+                message: `Survey verified. Priority assigned from score ${score}.`,
+              }),
+              errors: [],
+            },
+            changed: true,
+          };
+        }),
+
+      allocateSurvey: async ({ surveyId }: { surveyId: string }) =>
+        withStore((store) => {
+          if (roleOf(store, currentUser) !== "COORDINATOR") {
+            return { result: { data: fail("FORBIDDEN", "Only coordinators can allocate resources."), errors: [] } };
+          }
+          const survey = store.surveys.find((s) => s.id === surveyId);
+          if (!survey) {
+            return { result: { data: fail("NOT_FOUND", "Survey not found.", { surveyId }), errors: [] } };
+          }
+          if (survey.status !== "VERIFIED") {
+            return {
+              result: { data: fail("NOT_VERIFIED", "Only verified surveys can be allocated.", { surveyId }), errors: [] },
+            };
+          }
+
+          const existingPickups = store.pickups.filter((p) => p.surveyId === surveyId);
+          const allocatedQty = existingPickups.reduce((sum, p) => sum + p.quantity, 0);
+          const remaining = survey.needQuantity - allocatedQty;
+          if (remaining <= 0) {
+            return {
+              result: {
+                data: ok({ surveyId, message: "This survey is already fully allocated." }),
+                errors: [],
+              },
+            };
+          }
+
+          const stamp = now();
+          const needId = `survey-${survey.id}`;
+          let changed = false;
+          if (!store.needs.some((n) => n.id === needId)) {
+            store.needs.push({
+              id: needId,
+              shelterId: `community:${survey.id}`,
+              shelterName: survey.communityName,
+              itemType: survey.needItemType,
+              quantity: survey.needQuantity,
+              status: "OPEN",
+              createdAt: stamp,
+              updatedAt: stamp,
+            });
+            changed = true;
+          }
+
+          const availableByPoint = (itemType: ItemType): [string, number][] => {
+            const byPoint = new Map<string, number>();
+            for (const row of store.stock.filter((s) => s.itemType === itemType)) {
+              const available = availableAt(store, row.pointId, itemType, row.count);
+              if (available > 0) byPoint.set(row.pointId, (byPoint.get(row.pointId) ?? 0) + available);
+            }
+            return [...byPoint.entries()].sort((a, b) => b[1] - a[1]);
+          };
+
+          const allocateType = (itemType: ItemType, needed: number, substituteFor?: ItemType): number => {
+            let left = needed;
+            let created = 0;
+            for (const [pointId, available] of availableByPoint(itemType)) {
+              if (left <= 0) break;
+              const take = Math.min(available, left);
+              if (take <= 0) continue;
+              store.pickups.push({
+                id: uid(),
+                pointId,
+                needId,
+                itemType,
+                quantity: take,
+                status: "OPEN",
+                claimedBy: null,
+                needChanged: false,
+                surveyId: survey.id,
+                substituteFor: substituteFor ?? null,
+                verificationCode: newVerificationCode(),
+                createdAt: stamp,
+                updatedAt: stamp,
+              });
+              created += take;
+              left -= take;
+            }
+            return created;
+          };
+
+          let left = remaining;
+          const direct = allocateType(survey.needItemType, left);
+          let allocated = direct;
+          left -= direct;
+          if (left > 0) {
+            for (const substitute of SUBSTITUTES[survey.needItemType] ?? []) {
+              if (left <= 0) break;
+              const qty = allocateType(substitute, left, survey.needItemType);
+              allocated += qty;
+              left -= qty;
+            }
+          }
+          if (allocated > 0) changed = true;
+
+          const message =
+            allocated <= 0
+              ? "No matching stock is available right now."
+              : left > 0
+                ? `Allocated ${allocated} of ${remaining} needed; ${left} still unallocated (stock short).`
+                : `Allocated ${allocated} of ${survey.needItemType.toLowerCase()} to ${survey.communityName}.`;
+          addAudit(store, currentUser, "RESOURCES_ALLOCATED", "CommunitySurvey", survey.id, message);
+          return {
+            result: { data: ok({ surveyId: survey.id, needId, message }), errors: [] },
+            changed: changed || allocated > 0,
           };
         }),
     },

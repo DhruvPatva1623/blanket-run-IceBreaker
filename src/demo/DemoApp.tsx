@@ -3,9 +3,11 @@ import { Shell } from "../components/Shell";
 import { PointScreen } from "../screens/PointScreen";
 import { ShelterScreen } from "../screens/ShelterScreen";
 import { VolunteerScreen } from "../screens/VolunteerScreen";
+import { DonorScreen } from "../screens/DonorScreen";
+import { CoordinatorScreen } from "../screens/CoordinatorScreen";
 import { DEMO_ACCOUNTS, resetDemoData, setDemoUser } from "./demoClient";
 
-type Role = "POINT" | "SHELTER" | "VOLUNTEER";
+type Role = "POINT" | "SHELTER" | "VOLUNTEER" | "DONOR" | "COORDINATOR";
 
 type DemoSession = {
   role: Role;
@@ -101,6 +103,8 @@ export function DemoApp() {
         {session.role === "POINT" && <PointScreen userId={session.userId} displayName={session.name} />}
         {session.role === "SHELTER" && <ShelterScreen userId={session.userId} displayName={session.name} />}
         {session.role === "VOLUNTEER" && <VolunteerScreen userId={session.userId} />}
+        {session.role === "DONOR" && <DonorScreen userId={session.userId} displayName={session.name} />}
+        {session.role === "COORDINATOR" && <CoordinatorScreen />}
       </Shell>
     </>
   );

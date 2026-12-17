@@ -19,12 +19,20 @@ The hard part is keeping stock accurate when two volunteers claim the same bundl
 
 ## What it does
 
-- Collection points list stock and update counts.
+- Collection points list stock and update counts across blankets, jackets and essential supplies.
 - Shelters post, edit and cancel needs.
 - Volunteers see open pickups, claim one, and mark it delivered.
 - Only one volunteer can claim a pickup, enforced with a DynamoDB conditional write.
 - If a shelter changes a need after a claim, the volunteer sees a warning.
 - The board updates live without a refresh.
+
+### Expanded core features (from the extended feature brief)
+
+- **Donors** can contribute money (with optional category priority budgets) or physical items, and get an impact dashboard with totals, preferences, communities supported and verified delivery records.
+- **Inventory** supports blankets, jackets, food essentials (wheat, rice, fruits), notebooks, sanitary products, medicines and clothes.
+- **Volunteers** submit community surveys with demographics, living conditions, GPS and required resources. Surveys stay pending until verified.
+- **Coordinators** approve or reject surveys, assign priority levels from vulnerability scores, and allocate available stock to the highest-priority communities. Substitutions are recommended automatically when the requested item is short (for example wheat to fruits/rice).
+- **Delivery verification** includes pickup verification codes, recipient acknowledgement and delivery timestamps. All important actions are written to an audit log.
 
 ## Architecture
 

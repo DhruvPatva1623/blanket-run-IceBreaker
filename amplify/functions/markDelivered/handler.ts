@@ -4,9 +4,11 @@ import {
   callerSub,
   ddb,
   fail,
+  getProfile,
   ok,
   queryIndex,
   table,
+  writeAudit,
   type NeedItem,
   type PickupItem,
   type StockItem,
@@ -22,6 +24,7 @@ import {
 export const handler: Schema["markDelivered"]["functionHandler"] = async (event) => {
   const sub = callerSub(event);
   const { pickupId } = event.arguments;
+  const recipientName = event.arguments.recipientName?.trim() || undefined;
   const now = new Date().toISOString();
 
   // Reading here is only to find WHICH stock row to change. Correctness comes
@@ -44,20 +47,29 @@ export const handler: Schema["markDelivered"]["functionHandler"] = async (event)
             Update: {
               TableName: table("PICKUP"),
               Key: { id: pickupId },
-              UpdateExpression: "SET #status = :delivered, updatedAt = :now",
+              UpdateExpression:
+                "SET #status = :delivered, updatedAt = :now, deliveredAt = :now" +
+                (recipientName ? ", recipientName = :recipient" : ""),
               ConditionExpression: "#status = :claimed AND claimedBy = :sub",
               ExpressionAttributeNames: { "#status": "status" },
-              ExpressionAttributeValues: { ":delivered": "DELIVERED", ":claimed": "CLAIMED", ":sub": sub, ":now": now },
+              ExpressionAttributeValues: {
+                ":delivered": "DELIVERED",
+                ":claimed": "CLAIMED",
+                ":sub": sub,
+                ":now": now,
+                ...(recipientName ? { ":recipient": recipientName } : {}),
+              },
             },
           },
           {
             Update: {
               TableName: table("STOCKITEM"),
               Key: { id: stock.id },
-              UpdateExpression: "SET #count = #count - :q, updatedAt = :now",
+              UpdateExpression:
+                "SET #count = #count - :q, distributed = if_not_exists(distributed, :zero) + :q, updatedAt = :now",
               ConditionExpression: "#count >= :q",
               ExpressionAttributeNames: { "#count": "count" },
-              ExpressionAttributeValues: { ":q": pickup.quantity, ":now": now },
+              ExpressionAttributeValues: { ":q": pickup.quantity, ":zero": 0, ":now": now },
             },
           },
         ],
@@ -77,6 +89,15 @@ export const handler: Schema["markDelivered"]["functionHandler"] = async (event)
   }
 
   await fillNeedIfDone(pickup.needId, now);
+  const profile = await getProfile(sub);
+  await writeAudit({
+    actorId: sub,
+    actorName: profile.displayName ?? "Volunteer",
+    action: "PICKUP_DELIVERED",
+    entityType: "Pickup",
+    entityId: pickupId,
+    details: `${pickup.quantity} ${pickup.itemType.toLowerCase()} delivered${recipientName ? ` to ${recipientName}` : ""}`,
+  });
   return ok({ pickupId, needId: pickup.needId, message: "Delivered. Thank you!" });
 };
 

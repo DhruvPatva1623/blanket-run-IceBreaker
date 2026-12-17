@@ -4,6 +4,10 @@ import { releasePickup } from "../functions/releasePickup/resource";
 import { markDelivered } from "../functions/markDelivered/resource";
 import { saveNeed } from "../functions/saveNeed/resource";
 import { adjustStock } from "../functions/adjustStock/resource";
+import { recordDonation } from "../functions/recordDonation/resource";
+import { submitSurvey } from "../functions/submitSurvey/resource";
+import { reviewSurvey } from "../functions/reviewSurvey/resource";
+import { allocateSurvey } from "../functions/allocateSurvey/resource";
 
 /**
  * Field-level rule for `owner`: the owner can't hand the record to someone
@@ -14,10 +18,24 @@ const lockedOwner = () =>
   a.string().authorization((allow) => [allow.owner().to(["read", "delete"]), allow.authenticated().to(["read"])]);
 
 const schema = a.schema({
-  Role: a.enum(["POINT", "SHELTER", "VOLUNTEER"]),
-  ItemType: a.enum(["BLANKET", "JACKET"]),
+  Role: a.enum(["POINT", "SHELTER", "VOLUNTEER", "DONOR", "COORDINATOR"]),
+  ItemType: a.enum([
+    "BLANKET",
+    "JACKET",
+    "WHEAT",
+    "RICE",
+    "FRUITS",
+    "NOTEBOOKS",
+    "SANITARY",
+    "MEDICINES",
+    "CLOTHES",
+  ]),
   NeedStatus: a.enum(["OPEN", "FILLED", "CANCELLED"]),
   PickupStatus: a.enum(["OPEN", "CLAIMED", "DELIVERED"]),
+  DonationType: a.enum(["MONETARY", "PHYSICAL"]),
+  DonationCategory: a.enum(["FOOD_ESSENTIALS", "WINTER_CLOTHING", "EDUCATION", "HYGIENE", "HEALTHCARE"]),
+  SurveyStatus: a.enum(["PENDING", "VERIFIED", "REJECTED"]),
+  SurveyDecision: a.enum(["APPROVE", "REJECT"]),
 
   /**
    * Returned by every custom mutation. Also the payload of `onBoardChange`,
@@ -29,6 +47,13 @@ const schema = a.schema({
     message: a.string(),
     pickupId: a.id(),
     needId: a.id(),
+    surveyId: a.id(),
+  }),
+
+  BudgetInput: a.customType({
+    category: a.ref("DonationCategory").required(),
+    priority: a.integer().required(),
+    budgetAmount: a.float().required(),
   }),
 
   /**
@@ -59,12 +84,18 @@ const schema = a.schema({
       allow.authenticated().to(["read"]),
     ]),
 
-  /** One row per item type held at a point. */
+  /** One row per item type held at a point / shelter inventory. */
   StockItem: a
     .model({
       pointId: a.id().required(),
       itemType: a.ref("ItemType").required(),
       count: a.integer().required(),
+      description: a.string(),
+      condition: a.string(),
+      expiryDate: a.string(),
+      targetBeneficiary: a.string(),
+      reserved: a.integer(),
+      distributed: a.integer(),
       owner: lockedOwner(),
     })
     .secondaryIndexes((index) => [
@@ -98,10 +129,89 @@ const schema = a.schema({
       status: a.ref("PickupStatus").required(),
       claimedBy: a.string(),
       needChanged: a.boolean(),
+      surveyId: a.id(),
+      substituteFor: a.ref("ItemType"),
+      verificationCode: a.string(),
+      recipientName: a.string(),
+      deliveredAt: a.string(),
     })
-    .secondaryIndexes((index) => [index("needId").name("byNeed"), index("pointId").name("byPoint")])
+    .secondaryIndexes((index) => [
+      index("needId").name("byNeed"),
+      index("pointId").name("byPoint"),
+      index("surveyId").name("bySurvey"),
+    ])
     // Read-only for clients. Every write goes through a Lambda,
     // which is what makes the conditional claim safe.
+    .authorization((allow) => [allow.authenticated().to(["read"])]),
+
+  /** Monetary or physical contribution by a donor. Read-only for clients; written via recordDonation. */
+  Donation: a
+    .model({
+      donorId: a.string().required(),
+      donorName: a.string().required(),
+      donationType: a.ref("DonationType").required(),
+      amount: a.float(),
+      category: a.ref("DonationCategory"),
+      itemType: a.ref("ItemType"),
+      quantity: a.integer(),
+      pointId: a.id(),
+      note: a.string(),
+      utilizedAmount: a.float(),
+    })
+    .authorization((allow) => [allow.authenticated().to(["read"])]),
+
+  /** Optional category-level budget preferences for a donor. */
+  DonorBudget: a
+    .model({
+      donorId: a.string().required(),
+      donorName: a.string().required(),
+      category: a.ref("DonationCategory").required(),
+      priority: a.integer().required(),
+      budgetAmount: a.float().required(),
+    })
+    .authorization((allow) => [allow.authenticated().to(["read"])]),
+
+  /** Ground-level community survey submitted by a verified volunteer. */
+  CommunitySurvey: a
+    .model({
+      communityName: a.string().required(),
+      locationText: a.string().required(),
+      latitude: a.float(),
+      longitude: a.float(),
+      households: a.integer().required(),
+      children: a.integer(),
+      elderly: a.integer(),
+      women: a.integer(),
+      livingConditions: a.string(),
+      foodNeed: a.boolean(),
+      educationNeed: a.boolean(),
+      healthcareNeed: a.boolean(),
+      hygieneNeed: a.boolean(),
+      needItemType: a.ref("ItemType").required(),
+      needQuantity: a.integer().required(),
+      notes: a.string(),
+      submittedBy: a.string().required(),
+      submittedByName: a.string().required(),
+      status: a.ref("SurveyStatus").required(),
+      priorityScore: a.integer(),
+      priorityLevel: a.integer(),
+      reviewedBy: a.string(),
+      reviewedAt: a.string(),
+      reviewNote: a.string(),
+    })
+    .authorization((allow) => [allow.authenticated().to(["read"])]),
+
+  /** Audit log of important volunteer / coordinator / inventory actions. */
+  AuditLog: a
+    .model({
+      actorId: a.string().required(),
+      actorName: a.string().required(),
+      action: a.string().required(),
+      entityType: a.string().required(),
+      entityId: a.string(),
+      details: a.string(),
+      timestamp: a.string().required(),
+    })
     .authorization((allow) => [allow.authenticated().to(["read"])]),
 
   claimPickup: a
@@ -120,7 +230,7 @@ const schema = a.schema({
 
   markDelivered: a
     .mutation()
-    .arguments({ pickupId: a.id().required() })
+    .arguments({ pickupId: a.id().required(), recipientName: a.string() })
     .returns(a.ref("ActionResult"))
     .authorization((allow) => [allow.authenticated()])
     .handler(a.handler.function(markDelivered)),
@@ -151,6 +261,65 @@ const schema = a.schema({
     .authorization((allow) => [allow.authenticated()])
     .handler(a.handler.function(adjustStock)),
 
+  recordDonation: a
+    .mutation()
+    .arguments({
+      donorName: a.string().required(),
+      donationType: a.ref("DonationType").required(),
+      amount: a.float(),
+      category: a.ref("DonationCategory"),
+      itemType: a.ref("ItemType"),
+      quantity: a.integer(),
+      pointId: a.id(),
+      note: a.string(),
+      budgets: a.ref("BudgetInput").array(),
+    })
+    .returns(a.ref("ActionResult"))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(recordDonation)),
+
+  submitSurvey: a
+    .mutation()
+    .arguments({
+      communityName: a.string().required(),
+      locationText: a.string().required(),
+      latitude: a.float(),
+      longitude: a.float(),
+      households: a.integer().required(),
+      children: a.integer(),
+      elderly: a.integer(),
+      women: a.integer(),
+      livingConditions: a.string(),
+      foodNeed: a.boolean(),
+      educationNeed: a.boolean(),
+      healthcareNeed: a.boolean(),
+      hygieneNeed: a.boolean(),
+      needItemType: a.ref("ItemType").required(),
+      needQuantity: a.integer().required(),
+      notes: a.string(),
+    })
+    .returns(a.ref("ActionResult"))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(submitSurvey)),
+
+  reviewSurvey: a
+    .mutation()
+    .arguments({
+      id: a.id().required(),
+      decision: a.ref("SurveyDecision").required(),
+      reviewNote: a.string(),
+    })
+    .returns(a.ref("ActionResult"))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(reviewSurvey)),
+
+  allocateSurvey: a
+    .mutation()
+    .arguments({ surveyId: a.id().required() })
+    .returns(a.ref("ActionResult"))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(allocateSurvey)),
+
   /**
    * Live board. The Lambdas write to DynamoDB directly, which does NOT fire
    * the model subscriptions (onCreate/onUpdate). This fires whenever any of
@@ -165,6 +334,10 @@ const schema = a.schema({
       a.ref("saveNeed"),
       a.ref("cancelNeed"),
       a.ref("adjustStock"),
+      a.ref("recordDonation"),
+      a.ref("submitSurvey"),
+      a.ref("reviewSurvey"),
+      a.ref("allocateSurvey"),
     ])
     .handler(a.handler.custom({ entry: "./onBoardChange.js" }))
     .authorization((allow) => [allow.authenticated()]),

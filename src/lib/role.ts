@@ -1,13 +1,15 @@
 import { client } from "./client";
 import type { Schema } from "../../amplify/data/resource";
 
-export type Role = "POINT" | "SHELTER" | "VOLUNTEER";
+export type Role = "POINT" | "SHELTER" | "VOLUNTEER" | "DONOR" | "COORDINATOR";
 export type Profile = Schema["UserProfile"]["type"];
 
 export const ROLE_OPTIONS: { value: Role; title: string; description: string }[] = [
-  { value: "POINT", title: "Collection point", description: "I hold donated blankets and jackets." },
-  { value: "SHELTER", title: "Shelter", description: "I need items for the people I serve." },
-  { value: "VOLUNTEER", title: "Volunteer", description: "I move items from points to shelters." },
+  { value: "POINT", title: "Collection point", description: "I hold donated items and keep counts up to date." },
+  { value: "SHELTER", title: "Shelter", description: "I request items for the people I serve." },
+  { value: "VOLUNTEER", title: "Volunteer", description: "I survey communities and deliver items." },
+  { value: "DONOR", title: "Donor", description: "I contribute money or physical items." },
+  { value: "COORDINATOR", title: "Coordinator", description: "I verify surveys and allocate resources." },
 ];
 
 export function roleLabel(role: Role): string {
