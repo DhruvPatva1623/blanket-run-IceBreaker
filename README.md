@@ -57,6 +57,10 @@ npm run dev
 
 The sandbox command creates a personal cloud backend for development. Open the local URL that Vite prints.
 
+### Temporary preview (no AWS needed)
+
+If `amplify_outputs.json` is missing (or you run `npm run dev:demo`), the app starts in local preview mode. Pick one of the three demo roles and try the current screens: stock, needs, matching pickups, claiming, the need-changed warning, release and delivery. Data lives in `localStorage`; open a second tab with another role to see live updates. This preview is temporary and does not replace the Amplify backend.
+
 ## Project structure
 
 ```
