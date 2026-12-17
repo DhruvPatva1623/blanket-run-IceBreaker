@@ -503,7 +503,7 @@ function withdrawOverPromised(store: Store, pointId: string, itemType: ItemType,
 }
 
 function modelSubscription() {
-  return () => ({ subscribe });
+  return { subscribe };
 }
 
 function modelList<T>(getRows: (store: Store) => T[]) {
