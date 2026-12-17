@@ -1,0 +1,10 @@
+node_modules/
+dist/
+amplify_outputs.json
+.amplify/
+.aws-sam/
+.env
+.env.*
+*.log
+.DS_Store
+.synth/
