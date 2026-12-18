@@ -5,6 +5,7 @@ import { useBoard } from "../hooks/useBoard";
 import { PickupCard } from "../components/PickupCard";
 import { EmptyState } from "../components/EmptyState";
 import { Notice } from "../components/Notice";
+import { StatCard } from "../components/StatCard";
 import { SurveyPanel } from "../components/SurveyPanel";
 
 type Tab = "open" | "mine" | "surveys";
@@ -29,6 +30,7 @@ export function VolunteerScreen({ userId }: { userId: string }) {
     [board.pickups, userId],
   );
   const activeMine = mine.filter((p) => p.status === "CLAIMED").length;
+  const deliveredMine = mine.filter((p) => p.status === "DELIVERED").length;
   const mySurveys = board.surveys.filter((survey) => survey.submittedBy === userId).length;
 
   async function act(pickupId: string, run: () => Promise<Outcome>) {
@@ -55,6 +57,13 @@ export function VolunteerScreen({ userId }: { userId: string }) {
 
   return (
     <section className="space-y-4">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <StatCard label="Open pickups" value={open.length} tone="teal" />
+        <StatCard label="Your active claims" value={activeMine} tone={activeMine > 0 ? "amber" : "default"} />
+        <StatCard label="Your deliveries" value={deliveredMine} />
+        <StatCard label="Your surveys" value={mySurveys} />
+      </div>
+
       <div role="tablist" className="grid grid-cols-3 rounded-xl bg-stone-200 p-1 text-xs font-semibold">
         {(
           [
@@ -91,45 +100,47 @@ export function VolunteerScreen({ userId }: { userId: string }) {
           <EmptyState title="You haven't claimed anything yet" hint="Claim a pickup from the Open tab." />
         )
       ) : (
-        list.map((pickup) => {
-          const busy = busyId === pickup.id;
-          return (
-            <PickupCard
-              key={pickup.id}
-              pickup={pickup}
-              point={board.pointById.get(pickup.pointId)}
-              need={board.needById.get(pickup.needId)}
-            >
-              {pickup.status === "OPEN" && (
-                <button
-                  disabled={busy}
-                  onClick={() => claim(pickup.id)}
-                  className="flex-1 rounded-xl bg-emerald-600 py-2 font-semibold text-white disabled:opacity-50"
-                >
-                  {busy ? "Claiming…" : "Claim"}
-                </button>
-              )}
-              {pickup.status === "CLAIMED" && (
-                <>
+        <div className="grid gap-3 md:grid-cols-2">
+          {list.map((pickup) => {
+            const busy = busyId === pickup.id;
+            return (
+              <PickupCard
+                key={pickup.id}
+                pickup={pickup}
+                point={board.pointById.get(pickup.pointId)}
+                need={board.needById.get(pickup.needId)}
+              >
+                {pickup.status === "OPEN" && (
                   <button
                     disabled={busy}
-                    onClick={() => deliver(pickup.id)}
-                    className="flex-1 rounded-xl bg-teal-700 py-2 font-semibold text-white disabled:opacity-50"
+                    onClick={() => claim(pickup.id)}
+                    className="flex-1 rounded-xl bg-teal-700 py-2 font-semibold text-white transition hover:bg-teal-800 disabled:opacity-50"
                   >
-                    {busy ? "Saving…" : "Delivered"}
+                    {busy ? "Claiming…" : "Claim"}
                   </button>
-                  <button
-                    disabled={busy}
-                    onClick={() => release(pickup.id)}
-                    className="rounded-xl border border-stone-300 px-4 py-2 text-sm font-medium text-stone-600 disabled:opacity-50"
-                  >
-                    Release
-                  </button>
-                </>
-              )}
-            </PickupCard>
-          );
-        })
+                )}
+                {pickup.status === "CLAIMED" && (
+                  <>
+                    <button
+                      disabled={busy}
+                      onClick={() => deliver(pickup.id)}
+                      className="flex-1 rounded-xl bg-emerald-600 py-2 font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                    >
+                      {busy ? "Saving…" : "Delivered"}
+                    </button>
+                    <button
+                      disabled={busy}
+                      onClick={() => release(pickup.id)}
+                      className="rounded-xl border border-stone-300 px-4 py-2 text-sm font-medium text-stone-600 transition hover:bg-stone-50 disabled:opacity-50"
+                    >
+                      Release
+                    </button>
+                  </>
+                )}
+              </PickupCard>
+            );
+          })}
+        </div>
       )}
     </section>
   );

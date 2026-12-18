@@ -4,6 +4,7 @@ import { runAction, type Outcome } from "../lib/actions";
 import { useBoard } from "../hooks/useBoard";
 import { EmptyState } from "../components/EmptyState";
 import { Notice } from "../components/Notice";
+import { StatCard } from "../components/StatCard";
 import { StatusBadge } from "../components/StatusBadge";
 import { ITEM_TYPES, itemLabel, type ItemType, type NeedRow, type PickupRow } from "../lib/types";
 
@@ -24,6 +25,16 @@ export function ShelterScreen({ userId, displayName }: Props) {
     [board.needs, userId],
   );
 
+  const myNeedIds = new Set(myNeeds.map((n) => n.id));
+  const myPickups = board.pickups.filter((p) => myNeedIds.has(p.needId));
+  const openNeeds = myNeeds.filter((n) => n.status === "OPEN").length;
+  const onTheWay = myPickups
+    .filter((p) => p.status === "CLAIMED")
+    .reduce((sum, p) => sum + p.quantity, 0);
+  const deliveredTotal = myPickups
+    .filter((p) => p.status === "DELIVERED")
+    .reduce((sum, p) => sum + p.quantity, 0);
+
   async function post(e: React.FormEvent) {
     e.preventDefault();
     const qty = Number(quantity);
@@ -37,9 +48,20 @@ export function ShelterScreen({ userId, displayName }: Props) {
   }
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-5">
+      <div className="grid grid-cols-3 gap-2">
+        <StatCard label="Open needs" value={openNeeds} tone="teal" />
+        <StatCard label="On the way" value={onTheWay} tone={onTheWay > 0 ? "amber" : "default"} />
+        <StatCard label="Delivered" value={deliveredTotal} />
+      </div>
+
       <form onSubmit={post} className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
-        <h2 className="font-semibold text-stone-900">Post a need</h2>
+        <div>
+          <h2 className="font-semibold text-stone-900">Post a need</h2>
+          <p className="text-xs text-stone-500">
+            We match it to stock at collection points and notify volunteers.
+          </p>
+        </div>
         <div className="flex gap-2">
           <select
             value={itemType}
@@ -56,7 +78,7 @@ export function ShelterScreen({ userId, displayName }: Props) {
             type="number"
             min={1}
             inputMode="numeric"
-            placeholder="How many"
+            placeholder="Qty"
             value={quantity}
             onChange={(e) => setQuantity(e.target.value)}
             className="w-28 rounded-xl border border-stone-300 px-3 py-2 text-sm"
@@ -73,25 +95,35 @@ export function ShelterScreen({ userId, displayName }: Props) {
       {notice && <Notice text={notice.message} tone={notice.ok ? "info" : "error"} onDismiss={() => setNotice(null)} />}
       {board.error && <Notice text={board.error} tone="error" />}
 
-      <h2 className="font-semibold text-stone-900">My needs</h2>
-      {board.loading ? (
-        <p className="text-center text-sm text-stone-500">Loading…</p>
-      ) : myNeeds.length === 0 ? (
-        <EmptyState title="No needs posted yet" hint="Post what your shelter needs and volunteers will see it." />
-      ) : (
-        myNeeds.map((need) => (
-          <NeedCard
-            key={need.id}
-            need={need}
-            pickups={board.pickups.filter((p) => p.needId === need.id)}
-            displayName={displayName}
-            onResult={async (o) => {
-              setNotice(o);
-              await board.refresh();
-            }}
+      <div className="space-y-3">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className="text-base font-bold text-stone-900">My needs</h2>
+          <span className="text-[11px] text-stone-400">{myNeeds.length} total</span>
+        </div>
+        {board.loading ? (
+          <p className="text-center text-sm text-stone-500">Loading…</p>
+        ) : myNeeds.length === 0 ? (
+          <EmptyState
+            title="No needs posted yet"
+            hint="Post what your shelter needs and volunteers will see it."
           />
-        ))
-      )}
+        ) : (
+          <div className="grid gap-3 md:grid-cols-2">
+            {myNeeds.map((need) => (
+              <NeedCard
+                key={need.id}
+                need={need}
+                pickups={board.pickups.filter((p) => p.needId === need.id)}
+                displayName={displayName}
+                onResult={async (o) => {
+                  setNotice(o);
+                  await board.refresh();
+                }}
+              />
+            ))}
+          </div>
+        )}
+      </div>
     </section>
   );
 }
@@ -146,10 +178,23 @@ function NeedCard({
         <StatusBadge status={need.status ?? "OPEN"} />
       </div>
 
-      <p className="mt-1 text-sm text-stone-500">
-        {delivered} delivered · {onTheWay} on the way · {waiting} waiting for a volunteer
-        {unmatched > 0 && need.status === "OPEN" && ` · ${unmatched} not in stock yet`}
-      </p>
+      {(() => {
+        const total = Math.max(1, need.quantity);
+        const deliveredPct = Math.min(100, Math.round((delivered / total) * 100));
+        const onTheWayPct = Math.min(100 - deliveredPct, Math.round((onTheWay / total) * 100));
+        return (
+          <>
+            <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-stone-100">
+              <div className="h-full bg-emerald-600" style={{ width: `${deliveredPct}%` }} />
+              <div className="h-full bg-amber-400" style={{ width: `${onTheWayPct}%` }} />
+            </div>
+            <p className="mt-1.5 text-[11px] text-stone-500">
+              {delivered} delivered · {onTheWay} on the way · {waiting} waiting for a volunteer
+              {unmatched > 0 && need.status === "OPEN" && ` · ${unmatched} not in stock yet`}
+            </p>
+          </>
+        );
+      })()}
 
       {need.status === "OPEN" &&
         (editing ? (

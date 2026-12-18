@@ -5,6 +5,7 @@ import { isMine } from "../lib/owner";
 import { useBoard } from "../hooks/useBoard";
 import { EmptyState } from "../components/EmptyState";
 import { Notice } from "../components/Notice";
+import { StatCard } from "../components/StatCard";
 import { ITEM_TYPES, itemLabel, type ItemType, type PointRow } from "../lib/types";
 
 type Props = { userId: string; displayName: string };
@@ -124,55 +125,102 @@ function Stock({
     await board.refresh();
   }
 
+  const totalUnits = rows.reduce((sum, row) => sum + row.count, 0);
+  const totalPromised = rows.reduce((sum, row) => sum + promised(row.itemType!), 0);
+  const shortRows = rows.filter((row) => promised(row.itemType!) > row.count).length;
+
   return (
     <>
-      <div>
-        <h2 className="font-semibold text-stone-900">{point.name}</h2>
-        {point.locationText && <p className="text-sm text-stone-500">{point.locationText}</p>}
+      <div className="flex items-baseline justify-between gap-2">
+        <div>
+          <h2 className="text-lg font-bold tracking-tight text-stone-900">{point.name}</h2>
+          {point.locationText && <p className="text-sm text-stone-500">{point.locationText}</p>}
+        </div>
+        <span className="rounded-full bg-teal-50 px-2.5 py-1 text-[11px] font-semibold text-teal-800">
+          Collection point
+        </span>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2">
+        <StatCard label="Units in stock" value={totalUnits} tone="teal" />
+        <StatCard label="Promised to pickups" value={totalPromised} />
+        <StatCard label="Short items" value={shortRows} tone={shortRows > 0 ? "amber" : "default"} />
       </div>
 
       {rows.length === 0 ? (
-        <EmptyState title="No items yet" hint="Add what you hold below. Shelters' needs will be matched to it." />
+        <EmptyState
+          title="No items yet"
+          hint="Add what you hold below. Shelters' needs will be matched to it."
+        />
       ) : (
-        rows.map((row) => {
-          const out = promised(row.itemType!);
-          return (
-            <article
-              key={row.id}
-              className="flex items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm"
-            >
-              <div>
-                <p className="font-semibold text-stone-900">{itemLabel(row.itemType)}</p>
-                <p className={`text-xs ${out > row.count ? "font-semibold text-red-700" : "text-stone-500"}`}>
-                  {out} promised to pickups
+        <div className="grid gap-3 sm:grid-cols-2">
+          {rows.map((row) => {
+            const out = promised(row.itemType!);
+            const short = out > row.count;
+            const promisedPct = Math.min(100, Math.round((out / Math.max(1, row.count)) * 100));
+            return (
+              <article
+                key={row.id}
+                className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-stone-900">{itemLabel(row.itemType)}</p>
+                    <p
+                      className={`text-xs ${
+                        short ? "font-semibold text-red-700" : "text-stone-500"
+                      }`}
+                    >
+                      {out} promised to pickups
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button
+                      aria-label={`One less ${itemLabel(row.itemType)}`}
+                      disabled={busy === row.id || row.count <= 0}
+                      onClick={() => adjust(row.id, -1)}
+                      className="h-9 w-9 rounded-full border border-stone-300 text-lg font-semibold text-stone-700 transition hover:bg-stone-50 disabled:opacity-40"
+                    >
+                      −
+                    </button>
+                    <span className="w-11 text-center text-xl font-bold tabular-nums text-stone-900">
+                      {row.count}
+                    </span>
+                    <button
+                      aria-label={`One more ${itemLabel(row.itemType)}`}
+                      disabled={busy === row.id}
+                      onClick={() => adjust(row.id, 1)}
+                      className="h-9 w-9 rounded-full border border-stone-300 text-lg font-semibold text-stone-700 transition hover:bg-stone-50 disabled:opacity-40"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-stone-100">
+                  <div
+                    className={`h-full rounded-full ${short ? "bg-red-500" : "bg-teal-600"}`}
+                    style={{ width: `${promisedPct}%` }}
+                  />
+                </div>
+                <p className="mt-1.5 text-[11px] text-stone-400">
+                  {row.distributed ? `${row.distributed} distributed so far · ` : ""}
+                  {Math.max(0, row.count - out)} available for new pickups
                 </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  aria-label={`One less ${itemLabel(row.itemType)}`}
-                  disabled={busy === row.id || row.count <= 0}
-                  onClick={() => adjust(row.id, -1)}
-                  className="h-10 w-10 rounded-full border border-stone-300 text-xl font-semibold text-stone-700 disabled:opacity-40"
-                >
-                  −
-                </button>
-                <span className="w-12 text-center text-xl font-bold tabular-nums">{row.count}</span>
-                <button
-                  aria-label={`One more ${itemLabel(row.itemType)}`}
-                  disabled={busy === row.id}
-                  onClick={() => adjust(row.id, 1)}
-                  className="h-10 w-10 rounded-full border border-stone-300 text-xl font-semibold text-stone-700 disabled:opacity-40"
-                >
-                  +
-                </button>
-              </div>
-            </article>
-          );
-        })
+              </article>
+            );
+          })}
+        </div>
       )}
 
-      <form onSubmit={add} className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
-        <h3 className="font-semibold text-stone-900">Add items</h3>
+      <form
+        onSubmit={add}
+        className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm"
+      >
+        <div>
+          <h3 className="font-semibold text-stone-900">Add items</h3>
+          <p className="text-xs text-stone-500">Record items you have received or counted.</p>
+        </div>
         <div className="flex gap-2">
           <select
             value={itemType}

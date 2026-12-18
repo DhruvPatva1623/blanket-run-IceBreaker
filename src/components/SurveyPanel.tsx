@@ -35,6 +35,7 @@ export function SurveyPanel({ userId }: { userId: string }) {
         .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? "")),
     [board.surveys, userId],
   );
+  const verifiedCount = mine.filter((survey) => survey.status === "VERIFIED").length;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -81,129 +82,218 @@ export function SurveyPanel({ userId }: { userId: string }) {
     await board.refresh();
   }
 
-  const valid = communityName.trim() && locationText.trim() && Number(households) >= 1 && Number(needQuantity) >= 1;
+  const valid =
+    communityName.trim().length > 0 &&
+    locationText.trim().length > 0 &&
+    Number(households) >= 1 &&
+    Number(needQuantity) >= 1;
 
   return (
-    <div className="space-y-4">
-      <form onSubmit={submit} className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
-        <h2 className="font-semibold text-stone-900">Submit a community survey</h2>
-        <p className="text-xs text-stone-500">
-          Submitted surveys stay pending until a coordinator verifies them.
-        </p>
-        <input
-          value={communityName}
-          onChange={(e) => setCommunityName(e.target.value)}
-          placeholder="Community / area name"
-          className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
-        />
-        <input
-          value={locationText}
-          onChange={(e) => setLocationText(e.target.value)}
-          placeholder="Location / landmark"
-          className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
-        />
-        <div className="flex gap-2">
-          <input
-            type="number"
-            step="any"
-            value={latitude}
-            onChange={(e) => setLatitude(e.target.value)}
-            placeholder="Latitude (optional)"
-            className="flex-1 rounded-xl border border-stone-300 px-3 py-2 text-sm"
+    <div className="space-y-5">
+      <form
+        onSubmit={submit}
+        className="space-y-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5"
+      >
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-teal-700">
+            Field survey
+          </p>
+          <h2 className="mt-0.5 text-lg font-bold tracking-tight text-stone-900">
+            Submit a community survey
+          </h2>
+          <p className="mt-0.5 text-xs leading-relaxed text-stone-500">
+            Submitted surveys stay pending until a coordinator verifies them.
+          </p>
+        </div>
+
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Field
+            label="Community / area name"
+            value={communityName}
+            onChange={setCommunityName}
+            placeholder="e.g. Riverside Nagar"
           />
-          <input
-            type="number"
-            step="any"
-            value={longitude}
-            onChange={(e) => setLongitude(e.target.value)}
-            placeholder="Longitude (optional)"
-            className="flex-1 rounded-xl border border-stone-300 px-3 py-2 text-sm"
+          <Field
+            label="Location / landmark"
+            value={locationText}
+            onChange={setLocationText}
+            placeholder="Nearest street or landmark"
           />
         </div>
+
         <div className="grid grid-cols-2 gap-2">
+          <Field
+            label="Latitude (optional)"
+            value={latitude}
+            onChange={setLatitude}
+            placeholder="e.g. 19.07"
+            type="number"
+            step="any"
+          />
+          <Field
+            label="Longitude (optional)"
+            value={longitude}
+            onChange={setLongitude}
+            placeholder="e.g. 72.87"
+            type="number"
+            step="any"
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <NumberField label="Households" value={households} onChange={setHouseholds} />
           <NumberField label="Children" value={children} onChange={setChildren} />
           <NumberField label="Elderly" value={elderly} onChange={setElderly} />
           <NumberField label="Women" value={women} onChange={setWomen} />
         </div>
-        <input
+
+        <Field
+          label="Living conditions"
           value={livingConditions}
-          onChange={(e) => setLivingConditions(e.target.value)}
-          placeholder="Living conditions (e.g. poor, no water supply)"
-          className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+          onChange={setLivingConditions}
+          placeholder="e.g. poor roofing, no clean water supply"
         />
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-stone-700">
-          <Check label="Food need" checked={foodNeed} onChange={setFoodNeed} />
-          <Check label="Education need" checked={educationNeed} onChange={setEducationNeed} />
-          <Check label="Healthcare need" checked={healthcareNeed} onChange={setHealthcareNeed} />
-          <Check label="Hygiene need" checked={hygieneNeed} onChange={setHygieneNeed} />
+
+        <div>
+          <p className="text-[11px] font-semibold text-stone-600">Additional needs observed</p>
+          <div className="mt-1.5 flex flex-wrap gap-2">
+            <Check label="Food" checked={foodNeed} onChange={setFoodNeed} />
+            <Check label="Education" checked={educationNeed} onChange={setEducationNeed} />
+            <Check label="Healthcare" checked={healthcareNeed} onChange={setHealthcareNeed} />
+            <Check label="Hygiene" checked={hygieneNeed} onChange={setHygieneNeed} />
+          </div>
         </div>
-        <div className="flex gap-2">
-          <select
-            value={needItemType}
-            onChange={(e) => setNeedItemType(e.target.value as ItemType)}
-            className="flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
-          >
-            {ITEM_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {itemLabel(t)}
-              </option>
-            ))}
-          </select>
-          <input
-            type="number"
-            min={1}
-            inputMode="numeric"
-            placeholder="Qty"
-            value={needQuantity}
-            onChange={(e) => setNeedQuantity(e.target.value)}
-            className="w-24 rounded-xl border border-stone-300 px-3 py-2 text-sm"
-          />
+
+        <div>
+          <p className="text-[11px] font-semibold text-stone-600">Primary item needed</p>
+          <div className="mt-1.5 flex gap-2">
+            <select
+              value={needItemType}
+              onChange={(e) => setNeedItemType(e.target.value as ItemType)}
+              aria-label="Primary item type needed"
+              className="flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+            >
+              {ITEM_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {itemLabel(t)}
+                </option>
+              ))}
+            </select>
+            <input
+              type="number"
+              min={1}
+              inputMode="numeric"
+              placeholder="Qty"
+              aria-label="Quantity needed"
+              value={needQuantity}
+              onChange={(e) => setNeedQuantity(e.target.value)}
+              className="w-24 rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+            />
+          </div>
         </div>
-        <input
+
+        <Field
+          label="Notes (optional)"
           value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          placeholder="Notes (optional)"
-          className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+          onChange={setNotes}
+          placeholder="Anything the verification team should know"
         />
+
         <button
           disabled={busy || !valid}
-          className="w-full rounded-xl bg-teal-700 py-2 font-semibold text-white disabled:opacity-40"
+          className="w-full rounded-xl bg-teal-700 py-2.5 font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {busy ? "Submitting…" : "Submit survey"}
         </button>
       </form>
 
-      {notice && <Notice text={notice.message} tone={notice.ok ? "info" : "error"} onDismiss={() => setNotice(null)} />}
-
-      <h2 className="font-semibold text-stone-900">My surveys</h2>
-      {board.loading ? (
-        <p className="text-center text-sm text-stone-500">Loading…</p>
-      ) : mine.length === 0 ? (
-        <EmptyState title="No surveys yet" hint="Visit a community and record its requirements above." />
-      ) : (
-        mine.map((survey) => (
-          <article key={survey.id} className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <p className="font-semibold text-stone-900">{survey.communityName}</p>
-                <p className="text-xs text-stone-500">{survey.locationText}</p>
-              </div>
-              <StatusBadge status={survey.status ?? "PENDING"} />
-            </div>
-            <p className="mt-2 text-sm text-stone-700">
-              {survey.needQuantity} {itemLabel(survey.needItemType).toLowerCase()}
-              {survey.status === "VERIFIED" && survey.priorityLevel ? ` · Priority ${survey.priorityLevel}` : ""}
-            </p>
-            {survey.reviewNote && <p className="mt-1 text-xs text-stone-500">Reviewer: {survey.reviewNote}</p>}
-            <p className="mt-1 text-[11px] text-stone-400">
-              {survey.households} households · submitted{" "}
-              {survey.createdAt ? new Date(survey.createdAt).toLocaleString() : "just now"}
-            </p>
-          </article>
-        ))
+      {notice && (
+        <Notice
+          text={notice.message}
+          tone={notice.ok ? "info" : "error"}
+          onDismiss={() => setNotice(null)}
+        />
       )}
+
+      <div className="space-y-3">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className="text-base font-bold text-stone-900">My surveys</h2>
+          <span className="text-[11px] text-stone-400">
+            {mine.length} submitted · {verifiedCount} verified
+          </span>
+        </div>
+
+        {board.loading ? (
+          <p className="text-center text-sm text-stone-500">Loading…</p>
+        ) : mine.length === 0 ? (
+          <EmptyState
+            title="No surveys yet"
+            hint="Visit a community and record its requirements above."
+          />
+        ) : (
+          <div className="grid gap-3 md:grid-cols-2">
+            {mine.map((survey) => (
+              <article
+                key={survey.id}
+                className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-stone-900">{survey.communityName}</p>
+                    <p className="text-xs text-stone-500">{survey.locationText}</p>
+                  </div>
+                  <StatusBadge status={survey.status ?? "PENDING"} />
+                </div>
+
+                <p className="mt-2.5 text-sm text-stone-700">
+                  {survey.needQuantity} {itemLabel(survey.needItemType).toLowerCase()}
+                  {survey.status === "VERIFIED" && survey.priorityLevel
+                    ? ` · Priority ${survey.priorityLevel}`
+                    : ""}
+                </p>
+                {survey.reviewNote && (
+                  <p className="mt-1 text-xs text-stone-500">Reviewer: {survey.reviewNote}</p>
+                )}
+                <p className="mt-1 text-[11px] text-stone-400">
+                  {survey.households} households · submitted{" "}
+                  {survey.createdAt ? new Date(survey.createdAt).toLocaleString() : "just now"}
+                </p>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
+  );
+}
+
+function Field({
+  label,
+  value,
+  onChange,
+  placeholder,
+  type = "text",
+  step,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  type?: "text" | "number";
+  step?: string;
+}) {
+  return (
+    <label className="block">
+      <span className="text-[11px] font-medium text-stone-600">{label}</span>
+      <input
+        type={type}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="mt-0.5 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+      />
+    </label>
   );
 }
 
@@ -225,7 +315,7 @@ function NumberField({
         inputMode="numeric"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-0.5 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+        className="mt-0.5 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
       />
     </label>
   );
@@ -241,8 +331,19 @@ function Check({
   onChange: (value: boolean) => void;
 }) {
   return (
-    <label className="flex items-center gap-1.5">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+    <label
+      className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
+        checked
+          ? "border-teal-600 bg-teal-50 text-teal-900"
+          : "border-stone-300 bg-white text-stone-600 hover:border-stone-400"
+      }`}
+    >
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="accent-teal-700"
+      />
       {label}
     </label>
   );

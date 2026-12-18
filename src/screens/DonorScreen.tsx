@@ -4,6 +4,7 @@ import { runAction, type Outcome } from "../lib/actions";
 import { useBoard } from "../hooks/useBoard";
 import { EmptyState } from "../components/EmptyState";
 import { Notice } from "../components/Notice";
+import { StatCard } from "../components/StatCard";
 import { StatusBadge } from "../components/StatusBadge";
 import {
   categoryLabel,
@@ -284,14 +285,17 @@ export function DonorScreen({ userId, displayName }: Props) {
       {notice && <Notice text={notice.message} tone={notice.ok ? "info" : "error"} onDismiss={() => setNotice(null)} />}
       {board.error && <Notice text={board.error} tone="error" />}
 
-      <h2 className="font-semibold text-stone-900">Your impact</h2>
-      <div className="grid grid-cols-2 gap-2">
-        <Stat label="Total contributed" value={`₹${totalMonetary.toLocaleString("en-IN")}`} />
-        <Stat label="Utilized" value={`₹${utilized.toLocaleString("en-IN")}`} />
-        <Stat label="Remaining balance" value={`₹${remaining.toLocaleString("en-IN")}`} />
-        <Stat label="Physical items donated" value={String(physicalItems)} />
-        <Stat label="Communities supported" value={String(communities.size)} />
-        <Stat label="Pending deliveries" value={String(pendingDeliveries)} />
+      <div className="flex items-baseline justify-between gap-2 pt-1">
+        <h2 className="text-base font-bold text-stone-900">Your impact</h2>
+        <span className="text-[11px] text-stone-400">Live totals</span>
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <StatCard label="Total contributed" value={`₹${totalMonetary.toLocaleString("en-IN")}`} />
+        <StatCard label="Utilized" value={`₹${utilized.toLocaleString("en-IN")}`} tone="teal" />
+        <StatCard label="Remaining balance" value={`₹${remaining.toLocaleString("en-IN")}`} />
+        <StatCard label="Physical items donated" value={String(physicalItems)} />
+        <StatCard label="Communities supported" value={String(communities.size)} tone="teal" />
+        <StatCard label="Pending deliveries" value={String(pendingDeliveries)} />
       </div>
 
       <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
@@ -312,62 +316,75 @@ export function DonorScreen({ userId, displayName }: Props) {
         )}
       </div>
 
-      <h2 className="font-semibold text-stone-900">Verified delivery records</h2>
-      {board.loading ? (
-        <p className="text-center text-sm text-stone-500">Loading…</p>
-      ) : deliveries.length === 0 ? (
-        <EmptyState title="No deliveries yet" hint="Completed deliveries will appear here with verification details." />
-      ) : (
-        deliveries.slice(0, 8).map((pickup) => {
-          const need = board.needById.get(pickup.needId);
-          return (
-            <article key={pickup.id} className="rounded-2xl border border-stone-200 bg-white p-3 shadow-sm">
-              <div className="flex items-start justify-between gap-2">
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div className="space-y-3">
+          <h2 className="text-base font-bold text-stone-900">Verified delivery records</h2>
+          {board.loading ? (
+            <p className="text-center text-sm text-stone-500">Loading…</p>
+          ) : deliveries.length === 0 ? (
+            <EmptyState
+              title="No deliveries yet"
+              hint="Completed deliveries will appear here with verification details."
+            />
+          ) : (
+            deliveries.slice(0, 8).map((pickup) => {
+              const need = board.needById.get(pickup.needId);
+              return (
+                <article
+                  key={pickup.id}
+                  className="rounded-2xl border border-stone-200 bg-white p-3.5 shadow-sm"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-sm font-semibold text-stone-900">
+                      {pickup.quantity} {itemLabel(pickup.itemType).toLowerCase()}
+                    </p>
+                    <StatusBadge status={pickup.status ?? "DELIVERED"} />
+                  </div>
+                  <p className="mt-1 text-xs text-stone-500">
+                    {board.pointById.get(pickup.pointId)?.name ?? "Collection point"} →
+                    {" "}
+                    {need?.shelterName ?? "Community"}
+                  </p>
+                  <p className="mt-1 text-[11px] text-stone-400">
+                    {pickup.verificationCode ? `Code ${pickup.verificationCode} · ` : ""}
+                    {pickup.recipientName ? `Received by ${pickup.recipientName} · ` : ""}
+                    {pickup.deliveredAt
+                      ? new Date(pickup.deliveredAt).toLocaleString()
+                      : "Delivered"}
+                  </p>
+                </article>
+              );
+            })
+          )}
+        </div>
+
+        <div className="space-y-3">
+          <h2 className="text-base font-bold text-stone-900">Your contributions</h2>
+          {myDonations.length === 0 ? (
+            <EmptyState
+              title="No contributions yet"
+              hint="Contribute money or items above to start tracking your impact."
+            />
+          ) : (
+            myDonations.map((d) => (
+              <article
+                key={d.id}
+                className="rounded-2xl border border-stone-200 bg-white p-3.5 shadow-sm"
+              >
                 <p className="text-sm font-semibold text-stone-900">
-                  {pickup.quantity} {itemLabel(pickup.itemType).toLowerCase()}
+                  {d.donationType === "MONETARY"
+                    ? `₹${(d.amount ?? 0).toLocaleString("en-IN")} · ${categoryLabel(d.category)}`
+                    : `${d.quantity ?? 0} ${itemLabel(d.itemType).toLowerCase()}`}
                 </p>
-                <StatusBadge status={pickup.status ?? "DELIVERED"} />
-              </div>
-              <p className="mt-1 text-xs text-stone-500">
-                {board.pointById.get(pickup.pointId)?.name ?? "Collection point"} → {need?.shelterName ?? "Community"}
-              </p>
-              <p className="mt-1 text-[11px] text-stone-400">
-                {pickup.verificationCode ? `Code ${pickup.verificationCode} · ` : ""}
-                {pickup.recipientName ? `Received by ${pickup.recipientName} · ` : ""}
-                {pickup.deliveredAt ? new Date(pickup.deliveredAt).toLocaleString() : "Delivered"}
-              </p>
-            </article>
-          );
-        })
-      )}
-
-      <h2 className="font-semibold text-stone-900">Your contributions</h2>
-      {myDonations.length === 0 ? (
-        <EmptyState title="No contributions yet" hint="Contribute money or items above to start tracking your impact." />
-      ) : (
-        myDonations.map((d) => (
-          <article key={d.id} className="rounded-2xl border border-stone-200 bg-white p-3 shadow-sm">
-            <p className="text-sm font-semibold text-stone-900">
-              {d.donationType === "MONETARY"
-                ? `₹${(d.amount ?? 0).toLocaleString("en-IN")} · ${categoryLabel(d.category)}`
-                : `${d.quantity ?? 0} ${itemLabel(d.itemType).toLowerCase()}`}
-            </p>
-            {d.note && <p className="mt-1 text-xs text-stone-500">{d.note}</p>}
-            <p className="mt-1 text-[11px] text-stone-400">
-              {d.createdAt ? new Date(d.createdAt).toLocaleString() : "Just now"}
-            </p>
-          </article>
-        ))
-      )}
+                {d.note && <p className="mt-1 text-xs text-stone-500">{d.note}</p>}
+                <p className="mt-1 text-[11px] text-stone-400">
+                  {d.createdAt ? new Date(d.createdAt).toLocaleString() : "Just now"}
+                </p>
+              </article>
+            ))
+          )}
+        </div>
+      </div>
     </section>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-2xl border border-stone-200 bg-white p-3 shadow-sm">
-      <p className="text-[11px] text-stone-500">{label}</p>
-      <p className="mt-0.5 text-lg font-bold text-stone-900">{value}</p>
-    </div>
   );
 }
