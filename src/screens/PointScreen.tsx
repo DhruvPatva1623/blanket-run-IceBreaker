@@ -141,6 +141,12 @@ function Stock({
         </span>
       </div>
 
+      <p className="rounded-xl border border-stone-200 bg-white px-3 py-2 text-[11px] leading-relaxed text-stone-600">
+        <strong className="font-semibold text-stone-800">Rule:</strong> stock counts are visible to
+        coordinators and volunteers, and every adjustment is logged. Do not enter personal details of
+        donors or visitors.
+      </p>
+
       <div className="grid grid-cols-3 gap-2">
         <StatCard label="Units in stock" value={totalUnits} tone="teal" />
         <StatCard label="Promised to pickups" value={totalPromised} />
@@ -219,33 +225,48 @@ function Stock({
       >
         <div>
           <h3 className="font-semibold text-stone-900">Add items</h3>
-          <p className="text-xs text-stone-500">Record items you have received or counted.</p>
+          <p className="text-xs text-stone-500">
+            Record items you have received or counted. Fields marked{" "}
+            <span className="font-semibold text-red-600">*</span> are mandatory.
+          </p>
         </div>
         <div className="flex gap-2">
-          <select
-            value={itemType}
-            onChange={(e) => setItemType(e.target.value as ItemType)}
-            className="flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
-          >
-            {ITEM_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {itemLabel(t)}
-              </option>
-            ))}
-          </select>
-          <input
-            type="number"
-            min={1}
-            inputMode="numeric"
-            placeholder="How many"
-            value={count}
-            onChange={(e) => setCount(e.target.value)}
-            className="w-28 rounded-xl border border-stone-300 px-3 py-2 text-sm"
-          />
+          <label className="min-w-0 flex-1">
+            <span className="text-[11px] font-medium text-stone-600">
+              Item type <span className="text-red-600">*</span>
+            </span>
+            <select
+              value={itemType}
+              onChange={(e) => setItemType(e.target.value as ItemType)}
+              aria-label="Item type"
+              className="mt-0.5 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+            >
+              {ITEM_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {itemLabel(t)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="w-28 shrink-0">
+            <span className="text-[11px] font-medium text-stone-600">
+              Quantity <span className="text-red-600">*</span>
+            </span>
+            <input
+              type="number"
+              min={1}
+              inputMode="numeric"
+              placeholder="Qty"
+              value={count}
+              onChange={(e) => setCount(e.target.value)}
+              required
+              className="mt-0.5 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+            />
+          </label>
         </div>
         <button
           disabled={busy === "add" || !(Number(count) >= 1)}
-          className="w-full rounded-xl bg-teal-700 py-2 font-semibold text-white disabled:opacity-40"
+          className="w-full rounded-xl bg-teal-700 py-2.5 font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {busy === "add" ? "Adding…" : "Add"}
         </button>

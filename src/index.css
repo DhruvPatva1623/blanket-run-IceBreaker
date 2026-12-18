@@ -21,6 +21,10 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+[id] {
+  scroll-margin-top: 5.5rem;
+}
+
 ::selection {
   background: #99f6e4;
   color: #134e4a;
@@ -45,4 +49,117 @@ textarea:focus-visible {
 /* Keep number inputs compact and readable on mobile. */
 input[type="number"] {
   appearance: textfield;
+}
+
+/* FAQ accordions: hide the native marker, we render our own control. */
+summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Legal & policy pages ---------- */
+
+.legal-copy {
+  color: #44403c;
+}
+
+.legal-copy h2 {
+  margin-top: 2.25rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #1c1917;
+}
+
+.legal-copy > section:first-of-type h2 {
+  margin-top: 1.75rem;
+}
+
+.legal-copy h3 {
+  margin-top: 1.25rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #1c1917;
+}
+
+.legal-copy p {
+  margin-top: 0.65rem;
+  font-size: 0.875rem;
+  line-height: 1.75;
+  color: #44403c;
+}
+
+.legal-copy ul,
+.legal-copy ol {
+  margin-top: 0.65rem;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.75;
+  color: #44403c;
+}
+
+.legal-copy ul {
+  list-style: disc;
+}
+
+.legal-copy ol {
+  list-style: decimal;
+}
+
+.legal-copy li {
+  margin-top: 0.4rem;
+  padding-left: 0.15rem;
+}
+
+.legal-copy li::marker {
+  color: #0f766e;
+}
+
+.legal-copy li > ul,
+.legal-copy li > ol {
+  margin-top: 0.3rem;
+}
+
+.legal-copy a {
+  color: #0f766e;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.legal-copy a:hover {
+  color: #115e59;
+}
+
+.legal-copy strong {
+  font-weight: 600;
+  color: #1c1917;
+}
+
+.legal-copy table {
+  border-collapse: collapse;
+}
+
+/* ---------- Amazon Cognito sign-in screen (real backend mode) ---------- */
+
+.br-auth {
+  min-height: 100vh;
+  padding: 2.5rem 1rem;
+  background:
+    radial-gradient(900px 480px at 10% -10%, #ccfbf1 0%, transparent 60%),
+    #fafaf9;
 }

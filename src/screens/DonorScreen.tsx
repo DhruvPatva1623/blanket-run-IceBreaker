@@ -32,6 +32,7 @@ export function DonorScreen({ userId, displayName }: Props) {
   const [quantity, setQuantity] = useState("");
   const [pointId, setPointId] = useState("");
   const [busy, setBusy] = useState(false);
+  const [consent, setConsent] = useState(false);
 
   const myDonations = useMemo(
     () =>
@@ -68,6 +69,13 @@ export function DonorScreen({ userId, displayName }: Props) {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (!consent) {
+      setNotice({
+        ok: false,
+        message: "Please confirm the mandatory contribution declaration before submitting.",
+      });
+      return;
+    }
     setBusy(true);
 
     const budgets = budgetLines
@@ -108,11 +116,13 @@ export function DonorScreen({ userId, displayName }: Props) {
       setQuantity("");
       setNote("");
       setBudgetLines([]);
+      setConsent(false);
     }
     await board.refresh();
   }
 
   const valid =
+    consent &&
     donorName.trim().length > 0 &&
     (donationType === "MONETARY"
       ? Number(amount) > 0
@@ -121,7 +131,14 @@ export function DonorScreen({ userId, displayName }: Props) {
   return (
     <section className="space-y-4">
       <form onSubmit={submit} className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
-        <h2 className="font-semibold text-stone-900">Make a contribution</h2>
+        <div>
+          <h2 className="font-semibold text-stone-900">Make a contribution</h2>
+          <p className="mt-0.5 text-xs leading-relaxed text-stone-500">
+            Fields marked <span className="font-semibold text-red-600">*</span> are mandatory.
+            Contributions are recorded for transparency; the platform does not process payments or
+            issue tax receipts.
+          </p>
+        </div>
         <div className="grid grid-cols-2 rounded-xl bg-stone-200 p-1 text-sm font-semibold">
           {(["MONETARY", "PHYSICAL"] as const).map((type) => (
             <button
@@ -137,36 +154,54 @@ export function DonorScreen({ userId, displayName }: Props) {
           ))}
         </div>
 
-        <input
-          value={donorName}
-          onChange={(e) => setDonorName(e.target.value)}
-          placeholder="Donor / organisation name"
-          className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
-        />
+        <label className="block">
+          <span className="text-[11px] font-medium text-stone-600">
+            Donor / organisation name <span className="text-red-600">*</span>
+          </span>
+          <input
+            value={donorName}
+            onChange={(e) => setDonorName(e.target.value)}
+            required
+            placeholder="How you want to be listed"
+            className="mt-0.5 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+          />
+        </label>
 
         {donationType === "MONETARY" ? (
           <>
             <div className="flex gap-2">
-              <input
-                type="number"
-                min={1}
-                inputMode="decimal"
-                placeholder="Amount (₹)"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                className="flex-1 rounded-xl border border-stone-300 px-3 py-2 text-sm"
-              />
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value as DonationCategory)}
-                className="flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
-              >
-                {DONATION_CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {categoryLabel(c)}
-                  </option>
-                ))}
-              </select>
+              <label className="min-w-0 flex-1">
+                <span className="text-[11px] font-medium text-stone-600">
+                  Amount (₹) <span className="text-red-600">*</span>
+                </span>
+                <input
+                  type="number"
+                  min={1}
+                  inputMode="decimal"
+                  placeholder="e.g. 5000"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  required
+                  className="mt-0.5 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+                />
+              </label>
+              <label className="min-w-0 flex-1">
+                <span className="text-[11px] font-medium text-stone-600">
+                  Category <span className="text-red-600">*</span>
+                </span>
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value as DonationCategory)}
+                  aria-label="Contribution category"
+                  className="mt-0.5 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+                >
+                  {DONATION_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {categoryLabel(c)}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
 
             <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
@@ -230,56 +265,109 @@ export function DonorScreen({ userId, displayName }: Props) {
         ) : (
           <>
             <div className="flex gap-2">
+              <label className="min-w-0 flex-1">
+                <span className="text-[11px] font-medium text-stone-600">
+                  Item type <span className="text-red-600">*</span>
+                </span>
+                <select
+                  value={itemType}
+                  onChange={(e) => setItemType(e.target.value as ItemType)}
+                  aria-label="Item type"
+                  className="mt-0.5 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+                >
+                  {ITEM_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {itemLabel(t)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="w-24 shrink-0">
+                <span className="text-[11px] font-medium text-stone-600">
+                  Qty <span className="text-red-600">*</span>
+                </span>
+                <input
+                  type="number"
+                  min={1}
+                  inputMode="numeric"
+                  placeholder="Qty"
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value)}
+                  required
+                  className="mt-0.5 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+                />
+              </label>
+            </div>
+            <label className="block">
+              <span className="text-[11px] font-medium text-stone-600">
+                Drop-off collection point <span className="text-red-600">*</span>
+              </span>
               <select
-                value={itemType}
-                onChange={(e) => setItemType(e.target.value as ItemType)}
-                className="flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
+                value={pointId || board.points[0]?.id || ""}
+                onChange={(e) => setPointId(e.target.value)}
+                aria-label="Drop-off collection point"
+                className="mt-0.5 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
               >
-                {ITEM_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {itemLabel(t)}
+                {board.points.length === 0 && <option value="">No collection points yet</option>}
+                {board.points.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    Drop at {p.name}
+                    {p.locationText ? ` — ${p.locationText}` : ""}
                   </option>
                 ))}
               </select>
-              <input
-                type="number"
-                min={1}
-                inputMode="numeric"
-                placeholder="Qty"
-                value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
-                className="w-24 rounded-xl border border-stone-300 px-3 py-2 text-sm"
-              />
-            </div>
-            <select
-              value={pointId || board.points[0]?.id || ""}
-              onChange={(e) => setPointId(e.target.value)}
-              className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
-            >
-              {board.points.length === 0 && <option value="">No collection points yet</option>}
-              {board.points.map((p) => (
-                <option key={p.id} value={p.id}>
-                  Drop at {p.name}
-                  {p.locationText ? ` — ${p.locationText}` : ""}
-                </option>
-              ))}
-            </select>
+            </label>
           </>
         )}
 
-        <input
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          placeholder="Note (optional)"
-          className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
-        />
+        <label className="block">
+          <span className="text-[11px] font-medium text-stone-600">Note (optional)</span>
+          <input
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            maxLength={200}
+            placeholder="Anything the team should know"
+            className="mt-0.5 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+          />
+        </label>
+
+        <label className="flex items-start gap-2.5 rounded-xl border border-stone-200 bg-stone-50 p-3">
+          <input
+            type="checkbox"
+            checked={consent}
+            onChange={(e) => setConsent(e.target.checked)}
+            required
+            aria-required="true"
+            className="mt-0.5 h-4 w-4 shrink-0 accent-teal-700"
+          />
+          <span className="text-xs leading-relaxed text-stone-600">
+            <strong className="font-semibold text-stone-800">Mandatory declaration.</strong> I confirm
+            this contribution record is accurate. I understand my donor name, contribution type and
+            utilisation may appear in transparency records visible to signed-in users, while my email
+            stays private. See the{" "}
+            <a
+              href="/privacy"
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-teal-700 underline underline-offset-2"
+            >
+              Privacy Policy
+            </a>
+            .
+          </span>
+        </label>
 
         <button
           disabled={busy || !valid}
-          className="w-full rounded-xl bg-teal-700 py-2 font-semibold text-white disabled:opacity-40"
+          className="w-full rounded-xl bg-teal-700 py-2.5 font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {busy ? "Recording…" : donationType === "MONETARY" ? "Donate money" : "Donate items"}
+          {busy ? "Recording…" : donationType === "MONETARY" ? "Record money contribution" : "Record item donation"}
         </button>
+        {!consent && (
+          <p className="text-center text-[11px] text-stone-500">
+            Confirm the mandatory declaration to enable recording.
+          </p>
+        )}
       </form>
 
       {notice && <Notice text={notice.message} tone={notice.ok ? "info" : "error"} onDismiss={() => setNotice(null)} />}

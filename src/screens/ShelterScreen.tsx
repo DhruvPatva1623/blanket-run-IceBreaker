@@ -58,32 +58,50 @@ export function ShelterScreen({ userId, displayName }: Props) {
       <form onSubmit={post} className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
         <div>
           <h2 className="font-semibold text-stone-900">Post a need</h2>
-          <p className="text-xs text-stone-500">
-            We match it to stock at collection points and notify volunteers.
+          <p className="mt-0.5 text-xs leading-relaxed text-stone-500">
+            Fields marked <span className="font-semibold text-red-600">*</span> are mandatory. We match
+            the need to stock at collection points and notify volunteers.
           </p>
         </div>
         <div className="flex gap-2">
-          <select
-            value={itemType}
-            onChange={(e) => setItemType(e.target.value as ItemType)}
-            className="flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
-          >
-            {ITEM_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {itemLabel(t)}
-              </option>
-            ))}
-          </select>
-          <input
-            type="number"
-            min={1}
-            inputMode="numeric"
-            placeholder="Qty"
-            value={quantity}
-            onChange={(e) => setQuantity(e.target.value)}
-            className="w-28 rounded-xl border border-stone-300 px-3 py-2 text-sm"
-          />
+          <label className="min-w-0 flex-1">
+            <span className="text-[11px] font-medium text-stone-600">
+              Item type <span className="text-red-600">*</span>
+            </span>
+            <select
+              value={itemType}
+              onChange={(e) => setItemType(e.target.value as ItemType)}
+              aria-label="Item type"
+              className="mt-0.5 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+            >
+              {ITEM_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {itemLabel(t)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="w-28 shrink-0">
+            <span className="text-[11px] font-medium text-stone-600">
+              Quantity <span className="text-red-600">*</span>
+            </span>
+            <input
+              type="number"
+              min={1}
+              inputMode="numeric"
+              placeholder="Qty"
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+              required
+              className="mt-0.5 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+            />
+          </label>
         </div>
+        <p className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-[11px] leading-relaxed text-stone-600">
+          <strong className="font-semibold text-stone-800">Privacy rule:</strong> needs are visible to
+          coordinators and volunteers. Never include beneficiary names, phone numbers, ID numbers or
+          medical details.
+        </p>
         <button
           disabled={posting || !(Number(quantity) >= 1)}
           className="w-full rounded-xl bg-teal-700 py-2 font-semibold text-white disabled:opacity-40"

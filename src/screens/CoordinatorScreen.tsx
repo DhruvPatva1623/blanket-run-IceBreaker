@@ -72,6 +72,10 @@ export function CoordinatorScreen() {
           <h2 className="text-base font-bold text-stone-900">Survey verification</h2>
           <span className="text-[11px] text-stone-400">{pending.length} waiting</span>
         </div>
+        <p className="text-xs leading-relaxed text-stone-500">
+          Approval requires a verification confirmation; rejection requires a short reason. Only
+          verified surveys can be allocated stock.
+        </p>
         {board.loading ? (
           <p className="text-center text-sm text-stone-500">Loading…</p>
         ) : pending.length === 0 ? (
@@ -232,10 +236,17 @@ function PendingCard({
 }) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [verified, setVerified] = useState(false);
+
+  const noteTrimmed = note.trim();
+  const canApprove = verified && !busy;
+  const canReject = noteTrimmed.length >= 3 && !busy;
 
   async function review(decision: "APPROVE" | "REJECT") {
+    if (decision === "APPROVE" && !verified) return;
+    if (decision === "REJECT" && noteTrimmed.length < 3) return;
     setBusy(true);
-    await onReview(decision, note.trim());
+    await onReview(decision, noteTrimmed);
     setBusy(false);
   }
 
@@ -287,28 +298,54 @@ function PendingCard({
       </p>
 
       <div className="mt-auto pt-3">
-        <input
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          placeholder="Review note (optional)"
-          className="w-full rounded-xl border border-stone-300 px-3 py-1.5 text-xs focus:border-teal-600 focus:outline-none"
-        />
+        <label className="flex items-start gap-2 rounded-xl border border-stone-200 bg-stone-50 p-2.5">
+          <input
+            type="checkbox"
+            checked={verified}
+            onChange={(e) => setVerified(e.target.checked)}
+            required
+            aria-required="true"
+            className="mt-0.5 h-4 w-4 shrink-0 accent-teal-700"
+          />
+          <span className="text-[11px] leading-relaxed text-stone-600">
+            <strong className="font-semibold text-stone-800">Mandatory verification.</strong> I reviewed
+            this survey and confirm the details are accurate before it can drive allocation.
+          </span>
+        </label>
+        <label className="mt-2 block">
+          <span className="text-[11px] font-medium text-stone-600">
+            Review note <span className="text-stone-400">(required to reject, optional to approve)</span>
+          </span>
+          <input
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            maxLength={200}
+            placeholder="Reason for rejection or verification note"
+            className="mt-0.5 w-full rounded-xl border border-stone-300 px-3 py-1.5 text-xs focus:border-teal-600 focus:outline-none"
+          />
+        </label>
         <div className="mt-2 flex gap-2">
           <button
-            disabled={busy}
+            disabled={!canApprove}
             onClick={() => review("APPROVE")}
-            className="flex-1 rounded-xl bg-teal-700 py-2 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:opacity-50"
+            className="flex-1 rounded-xl bg-teal-700 py-2 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Approve & prioritize
+            Approve &amp; prioritize
           </button>
           <button
-            disabled={busy}
+            disabled={!canReject}
             onClick={() => review("REJECT")}
-            className="rounded-xl border border-red-200 px-3 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:opacity-50"
+            className="rounded-xl border border-red-200 px-3 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Reject
           </button>
         </div>
+        {(!verified || noteTrimmed.length < 3) && (
+          <p className="mt-1.5 text-[11px] leading-snug text-stone-500">
+            {!verified && "Tick the verification box to approve. "}
+            {noteTrimmed.length < 3 && "Add a short reason (3+ characters) to enable rejecting."}
+          </p>
+        )}
       </div>
     </article>
   );

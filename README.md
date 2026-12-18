@@ -67,15 +67,57 @@ The sandbox command creates a personal cloud backend for development. Open the l
 
 ### Temporary preview (no AWS needed)
 
-If `amplify_outputs.json` is missing (or you run `npm run dev:demo`), the app starts in local preview mode. Pick one of the three demo roles and try the current screens: stock, needs, matching pickups, claiming, the need-changed warning, release and delivery. Data lives in `localStorage`; open a second tab with another role to see live updates. This preview is temporary and does not replace the Amplify backend.
+If `amplify_outputs.json` is missing or incomplete (a placeholder without `auth` / `data` config), or if you run `npm run dev:demo`, the site starts in local preview mode. The public website pages work as normal, and `/app` opens a preview entry: confirm the Terms of Use and Privacy Policy, then pick one of the five demo roles — collection point, shelter, volunteer, donor or coordinator.
+
+All features work against sample data in `localStorage`: stock, needs, matching pickups, claiming, the need-changed warning, release and delivery, donations, community surveys, coordinator verification and allocation, substitution and delivery codes. Open a second tab with another role to see live updates. Reset the sample data from the preview banner or the app entry. This preview does not replace the Amplify backend.
+
+## Website pages
+
+The frontend is an official-style site with a shared header, footer, cookie banner and legal pages. Routing is a small dependency-free History API router (`src/router.tsx`).
+
+| Route | Page |
+| --- | --- |
+| `/` | Home — live board preview, process, roles, safeguards, FAQ |
+| `/how-it-works` | Seven-step process, safeguards and FAQ |
+| `/roles` | Role guide, responsibilities and shared rules |
+| `/about` | Mission, scope (what Blanket Run is / is not), principles, stack |
+| `/contact` | Contact form (opens your email app), direct contacts, emergency notice |
+| `/privacy` | Privacy Policy (collected data, consent, rights, grievances) |
+| `/terms` | Terms of Use (accounts, roles, acceptable use, liability) |
+| `/cookies` | Cookie Policy, storage table and cookie settings |
+| `/accessibility` | Accessibility Statement |
+| `/app` | App entry — Cognito sign-in in production, preview role picker in demo mode |
+
+**Deep links on Amplify Hosting:** the router uses real paths. Add a rewrite rule that serves `/index.html` with a 200 status for `/*` so refreshing `/privacy`, `/roles` or any other page resolves to the app.
+
+### Privacy and mandatory rules in the interface
+
+- Cookie and local storage banner (essential only vs optional analytics) stored in `blanket-run-cookie-consent`; reopen it from the footer or the Cookie Policy page.
+- Mandatory Terms + Privacy agreement before selecting a role in the app entry (preview) and the one-time role picker (production).
+- Mandatory contribution declaration before recording a donation.
+- Mandatory survey consent confirmation, plus a privacy guard that blocks notes containing email addresses or 10–12 digit phone/ID numbers.
+- Coordinator approval requires a verification confirmation; rejection requires a short written reason.
+- Mandatory consent checkbox on the contact form.
+- Emergency notices in the footer and on the contact page; emergency-service, no-payment and no-tax-receipt disclaimers across the site.
+- Skip-to-content links, semantic landmarks, visible focus states and reduced-motion support.
+
+> **Before going live:** the legal pages are careful starting templates, not legal advice. Replace the placeholder addresses (`hello@`, `privacy@`, `grievance@blanketrun.org`) in `src/site/config.ts` and have the Privacy Policy, Terms and Cookie Policy reviewed for your organisation and jurisdiction.
 
 ## Project structure
 
 ```
 blanket-run/
-  amplify/        backend: auth, data models, Lambda functions
-  src/            React app (screens, components)
-  docs/           PRD and architecture diagram
+  amplify/          backend: auth, data models, Lambda functions
+  public/           favicon, robots.txt
+  src/
+    site/           public website: pages, legal content, header/footer
+    components/     shared UI: shell, role picker, cookie banner, cards
+    screens/        role workspaces (point, shelter, volunteer, donor, coordinator)
+    demo/           local preview backend and app entry
+    lib/            client, types, actions, roles
+    hooks/          live board and subscriptions
+    router.tsx      lightweight History API router
+  docs/             architecture notes
   README.md
 ```
 

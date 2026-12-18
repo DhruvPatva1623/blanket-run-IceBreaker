@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ROLE_OPTIONS, type Role } from "../lib/role";
 import { Notice } from "./Notice";
 import { BrandMark, RoleIcon } from "./Brand";
+import { Link } from "../router";
 
 type RolePickerProps = {
   onPick: (role: Role, displayName: string) => void;
@@ -15,19 +16,26 @@ type RolePickerProps = {
 export function RolePicker({ onPick, onSignOut, busy, error, defaultName = "" }: RolePickerProps) {
   const [role, setRole] = useState<Role | null>(null);
   const [name, setName] = useState(defaultName);
-  const ready = !!role && name.trim().length > 0 && !busy;
+  const [agreed, setAgreed] = useState(false);
+  const ready = !!role && name.trim().length > 0 && agreed && !busy;
 
   return (
     <div className="min-h-screen bg-stone-50 bg-[radial-gradient(900px_480px_at_10%_-10%,#ccfbf1_0%,transparent_60%)] px-5 py-8 sm:px-8">
       <div className="mx-auto max-w-2xl">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <Link
+            to="/"
+            aria-label="Blanket Run home"
+            className="flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
+          >
             <BrandMark className="h-11 w-11" />
-            <div>
-              <p className="text-lg font-extrabold tracking-tight text-stone-900">Blanket Run</p>
-              <p className="text-[11px] text-stone-500">Community logistics, coordinated</p>
-            </div>
-          </div>
+            <span className="leading-tight">
+              <span className="block text-lg font-extrabold tracking-tight text-stone-900">
+                Blanket Run
+              </span>
+              <span className="block text-[11px] text-stone-500">Community logistics, coordinated</span>
+            </span>
+          </Link>
           {onSignOut && (
             <button
               onClick={onSignOut}
@@ -46,7 +54,7 @@ export function RolePicker({ onPick, onSignOut, busy, error, defaultName = "" }:
             Choose your role
           </h1>
           <p className="mt-1.5 text-sm text-stone-500">
-            You pick once. It decides which board you see.
+            You pick once. It decides which board you see and cannot be changed later.
           </p>
         </div>
 
@@ -87,14 +95,54 @@ export function RolePicker({ onPick, onSignOut, busy, error, defaultName = "" }:
                   : role === "DONOR"
                     ? "Donor / organisation name"
                     : "Your name"}
+              <span aria-hidden="true" className="text-red-600">
+                {" "}
+                *
+              </span>
             </span>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
               maxLength={80}
+              required
               placeholder="How others will see you"
-              className="mt-1.5 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
             />
+            <span className="mt-1 block text-[11px] text-stone-500">
+              This display name appears on records you create. Your email stays private.
+            </span>
+          </label>
+
+          <label className="mt-4 flex items-start gap-2.5 rounded-xl border border-stone-200 bg-stone-50 p-3">
+            <input
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              disabled={busy}
+              required
+              className="mt-0.5 h-4 w-4 shrink-0 accent-teal-700"
+            />
+            <span className="text-xs leading-relaxed text-stone-600">
+              <strong className="font-semibold text-stone-800">Mandatory:</strong> I agree to the{" "}
+              <a
+                href="/terms"
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-teal-700 underline underline-offset-2"
+              >
+                Terms of Use
+              </a>{" "}
+              and acknowledge the{" "}
+              <a
+                href="/privacy"
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-teal-700 underline underline-offset-2"
+              >
+                Privacy Policy
+              </a>
+              . I understand my role is permanent for this account.
+            </span>
           </label>
 
           {error && (
@@ -106,10 +154,15 @@ export function RolePicker({ onPick, onSignOut, busy, error, defaultName = "" }:
           <button
             disabled={!ready}
             onClick={() => role && onPick(role, name.trim())}
-            className="mt-4 w-full rounded-xl bg-teal-700 px-4 py-2.5 font-semibold text-white transition hover:bg-teal-800 disabled:opacity-40"
+            className="mt-4 w-full rounded-xl bg-teal-700 px-4 py-2.5 font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {busy ? "Saving…" : "Continue"}
           </button>
+          {!agreed && (
+            <p className="mt-2 text-center text-[11px] text-stone-500">
+              Confirm the agreement above to enable Continue.
+            </p>
+          )}
         </div>
       </div>
     </div>
