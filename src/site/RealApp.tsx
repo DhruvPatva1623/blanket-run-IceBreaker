@@ -15,17 +15,17 @@ export function RealApp() {
       components={{
         Header() {
           return (
-            <div className="px-6 pb-2 pt-7 text-center sm:px-8">
+            <div className="px-6 pb-3 pt-8 text-center sm:px-8">
               <div className="flex justify-center">
                 <BrandMark className="h-12 w-12" />
               </div>
-              <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.18em] text-teal-700">
+              <p className="mt-5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-clay-dark">
                 Live board
               </p>
-              <h1 className="mt-1 text-2xl font-black tracking-tight text-stone-900">
+              <h1 className="mt-2 font-display text-[2rem] font-medium leading-[1.05] tracking-[-0.02em] text-ink">
                 Welcome to Blanket Run
               </h1>
-              <p className="mt-1.5 text-sm text-stone-500">
+              <p className="mt-2 text-[13.5px] text-muted">
                 Sign in or create an account to open your workspace.
               </p>
             </div>
@@ -33,14 +33,14 @@ export function RealApp() {
         },
         Footer() {
           return (
-            <div className="space-y-3 px-6 pb-7 pt-2 text-center sm:px-8">
-              <p className="text-[11px] leading-relaxed text-stone-500">
+            <div className="space-y-4 px-6 pb-8 pt-3 text-center sm:px-8">
+              <p className="text-[11.5px] leading-relaxed text-muted">
                 By continuing you agree to our{" "}
                 <a
                   href="/terms"
                   target="_blank"
                   rel="noreferrer"
-                  className="font-semibold text-teal-700 underline underline-offset-2"
+                  className="link-underline"
                 >
                   Terms of Use
                 </a>{" "}
@@ -49,20 +49,20 @@ export function RealApp() {
                   href="/privacy"
                   target="_blank"
                   rel="noreferrer"
-                  className="font-semibold text-teal-700 underline underline-offset-2"
+                  className="link-underline"
                 >
                   Privacy Policy
                 </a>
                 . Your role is chosen once after sign-up and cannot be changed.
               </p>
-              <nav className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11px] font-semibold text-stone-500">
-                <Link to="/" className="hover:text-teal-700">
+              <nav className="flex flex-wrap justify-center gap-x-5 gap-y-1 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+                <Link to="/" className="transition hover:text-clay-dark">
                   ← Back to website
                 </Link>
-                <Link to="/cookies" className="hover:text-teal-700">
+                <Link to="/cookies" className="transition hover:text-clay-dark">
                   Cookies
                 </Link>
-                <Link to="/contact" className="hover:text-teal-700">
+                <Link to="/contact" className="transition hover:text-clay-dark">
                   Help
                 </Link>
               </nav>

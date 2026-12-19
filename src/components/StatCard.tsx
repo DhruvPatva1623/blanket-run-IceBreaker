@@ -7,15 +7,15 @@ export function StatCard({
   value: string | number;
   tone?: "default" | "teal" | "amber";
 }) {
-  const tones = {
-    default: "border-stone-200 bg-white",
-    teal: "border-teal-200 bg-teal-50",
-    amber: "border-amber-200 bg-amber-50",
-  } as const;
+  const border = tone === "amber" ? "border-gold" : tone === "teal" ? "border-clay" : "border-ink/25";
   return (
-    <div className={`rounded-2xl border p-3 shadow-sm ${tones[tone]}`}>
-      <p className="text-[11px] font-medium text-stone-500">{label}</p>
-      <p className="mt-0.5 text-xl font-bold tracking-tight text-stone-900">{value}</p>
+    <div className={`border border-line border-l-2 ${border} bg-paper-2 px-4 py-3`}>
+      <p className="font-mono text-[9.5px] font-medium uppercase tracking-[0.11em] text-muted">
+        {label}
+      </p>
+      <p className="mt-1 font-display text-[1.85rem] font-medium leading-none tracking-[-0.02em] text-ink">
+        {value}
+      </p>
     </div>
   );
 }

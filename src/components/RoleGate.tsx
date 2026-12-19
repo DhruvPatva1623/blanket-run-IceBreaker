@@ -39,7 +39,15 @@ export function RoleGate({ user, signOut }: RoleGateProps) {
     }
   }
 
-  if (loading) return <p className="p-8 text-center text-sm text-stone-500">Loading…</p>;
+  if (loading) {
+    return (
+      <div className="grid min-h-screen place-items-center paper-weave">
+        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
+          Loading your board…
+        </p>
+      </div>
+    );
+  }
   if (!profile?.role) {
     return (
       <RolePicker

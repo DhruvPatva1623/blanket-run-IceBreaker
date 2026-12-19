@@ -5,18 +5,21 @@ type NoticeProps = {
 };
 
 export function Notice({ text, tone = "info", onDismiss }: NoticeProps) {
-  const classes =
-    tone === "error"
-      ? "border-red-200 bg-red-50 text-red-800"
-      : "border-teal-200 bg-teal-50 text-teal-900";
+  const error = tone === "error";
   return (
     <div
-      role={tone === "error" ? "alert" : "status"}
-      className={`flex items-start justify-between gap-3 rounded-xl border px-3 py-2.5 text-sm shadow-sm ${classes}`}
+      role={error ? "alert" : "status"}
+      className={`flex items-start justify-between gap-3 border-l-2 py-2.5 pl-3.5 pr-3 text-[13px] leading-snug text-ink ${
+        error ? "border-danger bg-danger/[0.07]" : "border-pine bg-pine/[0.07]"
+      }`}
     >
-      <span className="leading-snug">{text}</span>
+      <span>{text}</span>
       {onDismiss && (
-        <button onClick={onDismiss} className="shrink-0 text-xs font-semibold opacity-60 hover:opacity-100">
+        <button
+          type="button"
+          onClick={onDismiss}
+          className="shrink-0 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-muted transition hover:text-ink"
+        >
           Dismiss
         </button>
       )}

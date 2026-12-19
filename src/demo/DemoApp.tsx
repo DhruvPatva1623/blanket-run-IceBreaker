@@ -8,7 +8,7 @@ import { VolunteerScreen } from "../screens/VolunteerScreen";
 import { DonorScreen } from "../screens/DonorScreen";
 import { CoordinatorScreen } from "../screens/CoordinatorScreen";
 import { SiteLayout } from "../site/SiteLayout";
-import { Breadcrumbs, Icon, container } from "../site/ui";
+import { Icon, PageHeader, container } from "../site/ui";
 import { DEMO_ACCOUNTS, resetDemoData, setDemoUser } from "./demoClient";
 
 type Role = "POINT" | "SHELTER" | "VOLUNTEER" | "DONOR" | "COORDINATOR";
@@ -87,103 +87,82 @@ export function DemoApp() {
   if (!session) {
     return (
       <SiteLayout>
-        <section className="border-b border-stone-200 bg-stone-50 bg-[radial-gradient(900px_420px_at_15%_-20%,#ccfbf1_0%,transparent_60%)]">
-          <div className={`${container} py-10 sm:py-14`}>
-            <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Open app" }]} />
-            <div className="mt-6 max-w-3xl">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-amber-900">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                Preview build
-              </span>
-              <h1 className="mt-4 text-3xl font-black tracking-tight text-stone-900 sm:text-4xl lg:text-5xl">
-                Open the <span className="text-teal-700">Blanket Run board.</span>
-              </h1>
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-stone-600">
-                This preview runs the real role screens on sample data in your browser. Choose a role
-                below to explore its workspace. In production, this is where you would sign in with
-                Amazon Cognito.
-              </p>
-            </div>
-          </div>
-        </section>
+        <PageHeader
+          crumbs={[{ label: "Home", to: "/" }, { label: "Open app" }]}
+          kicker="Preview build"
+          title={
+            <>
+              Open the <em className="italic text-clay">Blanket Run board.</em>
+            </>
+          }
+          lead="This preview runs the real role screens on sample data in your browser. Choose a role below to explore its workspace. In production, this is where you would sign in with Amazon Cognito."
+        />
 
-        <section className={`${container} grid gap-8 py-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12 lg:py-14`}>
+        <section className={`${container} grid gap-10 py-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16 lg:py-16`}>
           {/* Consent and preview notes */}
-          <div className="space-y-4">
-            <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
-              <h2 className="flex items-center gap-2 text-base font-bold tracking-tight text-stone-900">
-                <span className="grid h-8 w-8 place-items-center rounded-xl bg-teal-50 text-teal-700">
-                  <Icon name="lock" className="h-4 w-4" />
-                </span>
-                Before you continue
+          <div className="space-y-8">
+            <div>
+              <p className="kicker">Before you continue</p>
+              <h2 className="mt-2.5 font-display text-[1.8rem] font-medium leading-[1.05] tracking-[-0.02em] text-ink">
+                Four things to know.
               </h2>
-
-              <ul className="mt-4 space-y-2.5">
+              <ul className="mt-5 space-y-3.5 border-t border-ink/25 pt-5">
                 {PREVIEW_POINTS.map((point) => (
-                  <li key={point} className="flex items-start gap-2.5 text-sm leading-relaxed text-stone-600">
-                    <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
+                  <li key={point} className="flex gap-3 text-[13.5px] leading-relaxed text-ink-2">
+                    <span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 bg-clay" />
                     {point}
                   </li>
                 ))}
               </ul>
-
-              <div className="mt-5 rounded-2xl border border-stone-200 bg-stone-50 p-4">
-                <label className="flex items-start gap-3">
-                  <input
-                    ref={consentRef}
-                    type="checkbox"
-                    checked={agreed}
-                    onChange={(event) => {
-                      setAgreed(event.target.checked);
-                      if (event.target.checked) setError(null);
-                    }}
-                    aria-required="true"
-                    aria-describedby="preview-consent-help"
-                    className="mt-0.5 h-4 w-4 shrink-0 accent-teal-700"
-                  />
-                  <span className="text-xs leading-relaxed text-stone-700">
-                    <strong className="font-semibold text-stone-900">Mandatory:</strong> I agree to the{" "}
-                    <a
-                      href="/terms"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="font-semibold text-teal-700 underline underline-offset-2"
-                    >
-                      Terms of Use
-                    </a>{" "}
-                    and acknowledge the{" "}
-                    <a
-                      href="/privacy"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="font-semibold text-teal-700 underline underline-offset-2"
-                    >
-                      Privacy Policy
-                    </a>
-                    . I understand this preview uses sample data in my browser.
-                  </span>
-                </label>
-                <p id="preview-consent-help" className="mt-2 text-[11px] text-stone-500">
-                  Tick the box to unlock the role previews.
-                </p>
-              </div>
-
-              {error && (
-                <div className="mt-3">
-                  <Notice text={error} tone="error" onDismiss={() => setError(null)} />
-                </div>
-              )}
             </div>
 
-            <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-4 text-xs leading-relaxed text-teal-900">
-              <strong className="font-semibold">What happens in production?</strong> You sign in with
-              your email through Amazon Cognito, choose one permanent role, and then work on the live
-              board backed by AWS AppSync, Lambda and DynamoDB. Read{" "}
-              <a href="/how-it-works" className="font-semibold underline underline-offset-2">
+            <div className="border border-line bg-paper-2 p-4 sm:p-5">
+              <label className="flex items-start gap-3">
+                <input
+                  ref={consentRef}
+                  type="checkbox"
+                  checked={agreed}
+                  onChange={(event) => {
+                    setAgreed(event.target.checked);
+                    if (event.target.checked) setError(null);
+                  }}
+                  aria-required="true"
+                  aria-describedby="preview-consent-help"
+                  className="mt-0.5 h-4 w-4 shrink-0"
+                />
+                <span className="text-[12.5px] leading-relaxed text-ink-2">
+                  <strong className="font-semibold text-ink">Mandatory:</strong> I agree to the{" "}
+                  <a href="/terms" target="_blank" rel="noreferrer" className="link-underline">
+                    Terms of Use
+                  </a>{" "}
+                  and acknowledge the{" "}
+                  <a href="/privacy" target="_blank" rel="noreferrer" className="link-underline">
+                    Privacy Policy
+                  </a>
+                  . I understand this preview uses sample data in my browser.
+                </span>
+              </label>
+              <p
+                id="preview-consent-help"
+                className="mt-2.5 pl-7 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-muted"
+              >
+                Tick the box to unlock the role previews
+              </p>
+            </div>
+
+            {error && (
+              <Notice text={error} tone="error" onDismiss={() => setError(null)} />
+            )}
+
+            <div className="border-l-2 border-clay bg-paper-2/70 px-4 py-4 text-[12.5px] leading-relaxed text-ink-2">
+              <strong className="font-semibold text-ink">What happens in production?</strong> You sign
+              in with your email through Amazon Cognito, choose one permanent role, and then work on the
+              live board backed by AWS AppSync, Lambda and DynamoDB. Read{" "}
+              <a href="/how-it-works" className="link-underline">
                 how it works
               </a>{" "}
               or the{" "}
-              <a href="/roles" className="font-semibold underline underline-offset-2">
+              <a href="/roles" className="link-underline">
                 role guide
               </a>
               .
@@ -192,50 +171,57 @@ export function DemoApp() {
 
           {/* Role previews */}
           <div>
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 className="text-lg font-black tracking-tight text-stone-900">
-                Choose a role to explore
-              </h2>
-              <span className="text-[11px] text-stone-500">5 preview workspaces</span>
+            <div className="flex items-end justify-between gap-4 border-b border-ink/25 pb-4">
+              <div>
+                <p className="kicker">Workspaces</p>
+                <h2 className="mt-2 font-display text-[1.8rem] font-medium leading-[1.05] tracking-[-0.02em] text-ink">
+                  Choose a role to explore
+                </h2>
+              </div>
+              <span className="shrink-0 font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-muted">
+                05 roles
+              </span>
             </div>
-            <p className="mt-1 text-sm text-stone-600">
+            <p className="mt-3 text-[13px] text-muted">
               {agreed
                 ? "You're all set — pick any workspace to open it."
                 : "Role workspaces unlock once you confirm the mandatory consent above."}
             </p>
 
             <div className="mt-4 space-y-2.5">
-              {DEMO_ACCOUNTS.map((account) => (
+              {DEMO_ACCOUNTS.map((account, index) => (
                 <button
                   key={account.role}
                   type="button"
                   onClick={() => enter(account)}
                   aria-disabled={!agreed}
-                  className={`group flex w-full items-center gap-3.5 rounded-2xl border bg-white p-4 text-left shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 ${
+                  className={`group flex w-full items-center gap-4 border bg-paper-2 p-4 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-clay focus-visible:ring-offset-2 ${
                     agreed
-                      ? "border-stone-200 hover:-translate-y-0.5 hover:border-teal-400 hover:shadow-md"
-                      : "border-stone-200 opacity-70 hover:border-stone-300"
+                      ? "border-line hover:border-clay hover:bg-paper"
+                      : "border-line opacity-70 hover:border-line-strong"
                   }`}
                 >
-                  <RoleIcon role={account.role} className="h-12 w-12" />
+                  <RoleIcon role={account.role} className="h-11 w-11" />
                   <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold text-stone-900">{account.label}</span>
-                      <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-stone-500">
-                        Preview account
+                    <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                      <span className="text-[14.5px] font-semibold text-ink">{account.label}</span>
+                      <span className="font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-muted">
+                        Preview account · {String(index + 1).padStart(2, "0")}
                       </span>
                     </span>
-                    <span className="mt-0.5 block text-xs leading-snug text-stone-600">{account.blurb}</span>
-                    <span className="mt-1.5 block text-[11px] font-semibold text-teal-700">
+                    <span className="mt-1 block text-[12px] leading-snug text-muted">
+                      {account.blurb}
+                    </span>
+                    <span className="mt-1.5 block font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-clay-dark">
                       Continue as {account.name}
                     </span>
                   </span>
                   <span
                     aria-hidden="true"
-                    className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border transition ${
+                    className={`grid h-8 w-8 shrink-0 place-items-center border transition ${
                       agreed
-                        ? "border-stone-200 text-stone-400 group-hover:border-teal-300 group-hover:text-teal-700"
-                        : "border-stone-200 text-stone-300"
+                        ? "border-ink/20 text-ink-2 group-hover:border-clay group-hover:text-clay-dark"
+                        : "border-ink/10 text-muted/60"
                     }`}
                   >
                     <Icon name={agreed ? "arrow-right" : "lock"} className="h-4 w-4" />
@@ -244,14 +230,14 @@ export function DemoApp() {
               ))}
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3">
-              <p className="text-[11px] leading-relaxed text-stone-600">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border border-dashed border-line-strong px-4 py-3">
+              <p className="max-w-md text-[11.5px] leading-relaxed text-muted">
                 Preview data lives in this browser. Clearing it restores the initial sample board.
               </p>
               <button
                 type="button"
                 onClick={() => resetDemoData()}
-                className="shrink-0 rounded-full border border-stone-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-stone-700 transition hover:border-stone-400"
+                className="btn btn-outline btn-sm shrink-0"
               >
                 Reset preview data
               </button>
@@ -264,16 +250,16 @@ export function DemoApp() {
 
   return (
     <>
-      <div className="border-b border-amber-200 bg-amber-100 text-amber-900">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 text-[11px] sm:px-6">
+      <div className="border-b border-gold/60 bg-gold/[0.16] text-ink">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 font-mono text-[9.5px] font-medium uppercase tracking-[0.09em] sm:px-6">
           <span>
-            <strong className="font-semibold">Preview build</strong> · sample data stays in this
-            browser.
+            <strong className="font-semibold text-gold-dark">Preview build</strong> · sample data stays
+            in this browser
           </span>
           <button
             type="button"
             onClick={() => resetDemoData()}
-            className="font-semibold underline underline-offset-2"
+            className="uppercase tracking-[0.09em] underline underline-offset-2 transition hover:text-clay-dark"
           >
             Reset preview data
           </button>

@@ -302,7 +302,7 @@ export function PrivacyPage() {
       </LegalSection>
 
       <LegalSection id="preview" title="13. Preview builds">
-        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-[13px] leading-relaxed text-amber-900">
+        <div className="mt-4 border border-gold/60 bg-gold/[0.08] px-4 py-3 text-[13px] leading-relaxed text-ink-2">
           When the website shows a “Preview build” label, the sample board runs entirely in your
           browser. Your selected preview role is stored in session storage and sample records are
           stored in local storage. Nothing is sent to Blanket Run or AWS. Use “Reset preview data” in
@@ -321,25 +321,25 @@ export function PrivacyPage() {
 
       <LegalSection id="contact" title="15. Contact and grievances">
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-stone-200 bg-stone-50 p-4">
-            <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-stone-700">
-              <Icon name="mail" className="h-4 w-4 text-teal-700" /> Privacy requests
+          <div className="border border-line bg-paper p-4">
+            <span className="flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-clay-dark">
+              <Icon name="mail" className="h-4 w-4" /> Privacy requests
             </span>
             <a href={`mailto:${SITE.privacyEmail}`} className="mt-1 block text-sm font-semibold">
               {SITE.privacyEmail}
             </a>
-            <span className="mt-1 block text-xs text-stone-500">
+            <span className="mt-1 block text-xs text-muted">
               Access, correction, erasure and consent withdrawal.
             </span>
           </div>
-          <div className="rounded-xl border border-stone-200 bg-stone-50 p-4">
-            <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-stone-700">
-              <Icon name="shield" className="h-4 w-4 text-teal-700" /> Grievance officer
+          <div className="border border-line bg-paper p-4">
+            <span className="flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-clay-dark">
+              <Icon name="shield" className="h-4 w-4" /> Grievance officer
             </span>
             <a href={`mailto:${SITE.grievanceEmail}`} className="mt-1 block text-sm font-semibold">
               {SITE.grievanceEmail}
             </a>
-            <span className="mt-1 block text-xs text-stone-500">
+            <span className="mt-1 block text-xs text-muted">
               Complaints about how your data is handled.
             </span>
           </div>

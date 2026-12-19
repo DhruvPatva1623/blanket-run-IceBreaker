@@ -12,49 +12,43 @@ type ShellProps = {
 
 export function Shell({ role, name, onSignOut, children }: ShellProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-stone-100">
+    <div className="flex min-h-screen flex-col bg-paper text-ink">
       <a
         href="#app-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-teal-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-[3px] focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-paper-2"
       >
         Skip to main content
       </a>
 
-      <header className="sticky top-0 z-20 border-b border-stone-200 bg-white/90 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-line bg-paper-2/95 backdrop-blur">
+        <div aria-hidden="true" className="weave" />
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link
             to="/"
             aria-label="Blanket Run home"
-            className="flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
+            className="flex min-w-0 items-center gap-3 rounded-[3px]"
           >
-            <BrandMark className="h-10 w-10" />
-            <span className="min-w-0 leading-tight">
-              <span className="block text-base font-extrabold tracking-tight text-stone-900">
+            <BrandMark className="h-9 w-9" />
+            <span className="min-w-0 leading-none">
+              <span className="block font-display text-[20px] font-semibold tracking-[-0.015em] text-ink">
                 Blanket Run
               </span>
-              <span className="block truncate text-[11px] text-stone-500">
+              <span className="mt-1 block truncate font-mono text-[9.5px] font-medium uppercase tracking-[0.1em] text-muted">
                 {roleLabel(role)}
                 {name ? ` · ${name}` : ""}
               </span>
             </span>
           </Link>
 
-          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-            <span className="hidden rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-[11px] font-semibold text-teal-800 md:inline">
-              {roleLabel(role)}
-            </span>
+          <div className="flex shrink-0 items-center gap-2">
             <Link
               to="/how-it-works#faq"
-              className="rounded-full px-2.5 py-1.5 text-xs font-semibold text-stone-600 transition hover:bg-stone-100 hover:text-stone-900"
+              className="hidden px-1 text-[12.5px] font-medium text-ink-2 transition hover:text-clay-dark sm:inline"
             >
               Help
             </Link>
             {onSignOut && (
-              <button
-                type="button"
-                onClick={onSignOut}
-                className="rounded-full border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-600 transition hover:border-stone-400 hover:bg-stone-50"
-              >
+              <button type="button" onClick={onSignOut} className="btn btn-outline btn-sm">
                 Sign out
               </button>
             )}
@@ -62,27 +56,29 @@ export function Shell({ role, name, onSignOut, children }: ShellProps) {
         </div>
       </header>
 
-      <main id="app-main" className="mx-auto w-full max-w-4xl flex-1 px-4 py-5 sm:px-6 sm:py-8">
+      <main id="app-main" className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 sm:py-9">
         {children}
       </main>
 
-      <footer className="border-t border-stone-200 bg-white/70">
-        <div className="mx-auto flex max-w-4xl flex-col items-center justify-between gap-2 px-4 py-4 text-[11px] text-stone-500 sm:flex-row sm:px-6">
-          <p>Blanket Run · community logistics, coordinated</p>
-          <nav aria-label="Help and legal" className="flex flex-wrap justify-center gap-x-4 gap-y-1">
-            <Link to="/how-it-works" className="transition hover:text-teal-700">
+      <footer className="border-t border-line bg-paper-2/70">
+        <div className="mx-auto flex max-w-4xl flex-col items-center justify-between gap-2 px-4 py-4 sm:flex-row sm:px-6">
+          <p className="font-mono text-[9.5px] font-medium uppercase tracking-[0.1em] text-muted">
+            Blanket Run · Community logistics, coordinated
+          </p>
+          <nav aria-label="Help and legal" className="flex flex-wrap justify-center gap-x-5 gap-y-1">
+            <Link to="/how-it-works" className="text-[11.5px] text-muted transition hover:text-clay-dark">
               How it works
             </Link>
-            <Link to="/privacy" className="transition hover:text-teal-700">
+            <Link to="/privacy" className="text-[11.5px] text-muted transition hover:text-clay-dark">
               Privacy
             </Link>
-            <Link to="/terms" className="transition hover:text-teal-700">
+            <Link to="/terms" className="text-[11.5px] text-muted transition hover:text-clay-dark">
               Terms
             </Link>
-            <Link to="/cookies" className="transition hover:text-teal-700">
+            <Link to="/cookies" className="text-[11.5px] text-muted transition hover:text-clay-dark">
               Cookies
             </Link>
-            <Link to="/contact" className="transition hover:text-teal-700">
+            <Link to="/contact" className="text-[11.5px] text-muted transition hover:text-clay-dark">
               Contact
             </Link>
           </nav>

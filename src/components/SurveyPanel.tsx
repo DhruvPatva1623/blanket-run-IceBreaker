@@ -118,25 +118,20 @@ export function SurveyPanel({ userId }: { userId: string }) {
     consent;
 
   return (
-    <div className="space-y-5">
-      <form
-        onSubmit={submit}
-        className="space-y-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5"
-      >
+    <div className="space-y-8">
+      <form onSubmit={submit} className="card space-y-5 p-5 sm:p-6">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-teal-700">
-            Field survey
-          </p>
-          <h2 className="mt-0.5 text-lg font-bold tracking-tight text-stone-900">
+          <p className="kicker">Field survey</p>
+          <h2 className="mt-2 font-display text-[1.75rem] font-medium leading-none tracking-[-0.02em] text-ink">
             Submit a community survey
           </h2>
-          <p className="mt-0.5 text-xs leading-relaxed text-stone-500">
-            Fields marked <span className="font-semibold text-red-600">*</span> are mandatory. Submitted
+          <p className="mt-2.5 text-[12px] leading-relaxed text-muted">
+            Fields marked <span className="font-semibold text-clay">*</span> are mandatory. Submitted
             surveys stay pending until a coordinator verifies them.
           </p>
         </div>
 
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           <Field
             label="Community / area name *"
             value={communityName}
@@ -151,7 +146,7 @@ export function SurveyPanel({ userId }: { userId: string }) {
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-3">
           <Field
             label="Latitude (optional)"
             value={latitude}
@@ -170,7 +165,7 @@ export function SurveyPanel({ userId }: { userId: string }) {
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <NumberField label="Households *" value={households} onChange={setHouseholds} />
           <NumberField label="Children" value={children} onChange={setChildren} />
           <NumberField label="Elderly" value={elderly} onChange={setElderly} />
@@ -185,8 +180,8 @@ export function SurveyPanel({ userId }: { userId: string }) {
         />
 
         <div>
-          <p className="text-[11px] font-semibold text-stone-600">Additional needs observed</p>
-          <div className="mt-1.5 flex flex-wrap gap-2">
+          <p className="field-label">Additional needs observed</p>
+          <div className="flex flex-wrap gap-2">
             <Check label="Food" checked={foodNeed} onChange={setFoodNeed} />
             <Check label="Education" checked={educationNeed} onChange={setEducationNeed} />
             <Check label="Healthcare" checked={healthcareNeed} onChange={setHealthcareNeed} />
@@ -195,13 +190,15 @@ export function SurveyPanel({ userId }: { userId: string }) {
         </div>
 
         <div>
-          <p className="text-[11px] font-semibold text-stone-600">Primary item needed *</p>
-          <div className="mt-1.5 flex gap-2">
+          <p className="field-label">
+            Primary item needed <span aria-hidden="true" className="text-clay">*</span>
+          </p>
+          <div className="flex gap-2">
             <select
               value={needItemType}
               onChange={(e) => setNeedItemType(e.target.value as ItemType)}
               aria-label="Primary item type needed"
-              className="flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+              className="field-input flex-1"
             >
               {ITEM_TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -217,7 +214,7 @@ export function SurveyPanel({ userId }: { userId: string }) {
               aria-label="Quantity needed"
               value={needQuantity}
               onChange={(e) => setNeedQuantity(e.target.value)}
-              className="w-24 rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+              className="field-input w-24"
             />
           </div>
         </div>
@@ -230,25 +227,25 @@ export function SurveyPanel({ userId }: { userId: string }) {
           hint="Do not include names, phone numbers, ID numbers or medical details of any person."
         />
 
-        <label className="flex items-start gap-2.5 rounded-xl border border-stone-200 bg-stone-50 p-3">
+        <label className="flex items-start gap-2.5 border border-line bg-paper p-3.5">
           <input
             type="checkbox"
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
             required
             aria-required="true"
-            className="mt-0.5 h-4 w-4 shrink-0 accent-teal-700"
+            className="mt-0.5 h-4 w-4 shrink-0"
           />
-          <span className="text-xs leading-relaxed text-stone-600">
-            <strong className="font-semibold text-stone-800">Mandatory consent.</strong> I collected
-            this information with the community&apos;s knowledge and confirm it is accurate to the best
-            of my knowledge. I understand it will be visible to coordinators for verification and
-            contains no personal identifiers. Read the{" "}
+          <span className="text-[12px] leading-relaxed text-ink-2">
+            <strong className="font-semibold text-ink">Mandatory consent.</strong> I collected this
+            information with the community&apos;s knowledge and confirm it is accurate to the best of my
+            knowledge. I understand it will be visible to coordinators for verification and contains no
+            personal identifiers. Read the{" "}
             <a
               href="/privacy"
               target="_blank"
               rel="noreferrer"
-              className="font-semibold text-teal-700 underline underline-offset-2"
+              className="link-underline"
             >
               Privacy Policy
             </a>
@@ -256,14 +253,11 @@ export function SurveyPanel({ userId }: { userId: string }) {
           </span>
         </label>
 
-        <button
-          disabled={busy || !valid}
-          className="w-full rounded-xl bg-teal-700 py-2.5 font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-40"
-        >
+        <button type="submit" disabled={busy || !valid} className="btn btn-primary w-full">
           {busy ? "Submitting…" : "Submit survey"}
         </button>
         {!consent && (
-          <p className="text-center text-[11px] text-stone-500">
+          <p className="text-center text-[11.5px] text-muted">
             Confirm the mandatory consent statement to enable submission.
           </p>
         )}
@@ -277,53 +271,58 @@ export function SurveyPanel({ userId }: { userId: string }) {
         />
       )}
 
-      <div className="space-y-3">
-        <div className="flex items-baseline justify-between gap-2">
-          <h2 className="text-base font-bold text-stone-900">My surveys</h2>
-          <span className="text-[11px] text-stone-400">
+      <div>
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink/25 pb-3">
+          <h2 className="font-display text-[1.65rem] font-medium leading-none tracking-[-0.015em] text-ink">
+            My surveys
+          </h2>
+          <span className="font-mono text-[10px] font-medium uppercase tracking-[0.09em] text-muted">
             {mine.length} submitted · {verifiedCount} verified
           </span>
         </div>
 
-        {board.loading ? (
-          <p className="text-center text-sm text-stone-500">Loading…</p>
-        ) : mine.length === 0 ? (
-          <EmptyState
-            title="No surveys yet"
-            hint="Visit a community and record its requirements above."
-          />
-        ) : (
-          <div className="grid gap-3 md:grid-cols-2">
-            {mine.map((survey) => (
-              <article
-                key={survey.id}
-                className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="font-semibold text-stone-900">{survey.communityName}</p>
-                    <p className="text-xs text-stone-500">{survey.locationText}</p>
+        <div className="mt-4">
+          {board.loading ? (
+            <p className="py-6 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+              Loading…
+            </p>
+          ) : mine.length === 0 ? (
+            <EmptyState
+              title="No surveys yet"
+              hint="Visit a community and record its requirements above."
+            />
+          ) : (
+            <div className="grid gap-3 md:grid-cols-2">
+              {mine.map((survey) => (
+                <article key={survey.id} className="border border-line bg-paper-2 p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-display text-[1.35rem] font-medium leading-tight tracking-[-0.012em] text-ink">
+                        {survey.communityName}
+                      </p>
+                      <p className="mt-0.5 text-[12px] text-muted">{survey.locationText}</p>
+                    </div>
+                    <StatusBadge status={survey.status ?? "PENDING"} />
                   </div>
-                  <StatusBadge status={survey.status ?? "PENDING"} />
-                </div>
 
-                <p className="mt-2.5 text-sm text-stone-700">
-                  {survey.needQuantity} {itemLabel(survey.needItemType).toLowerCase()}
-                  {survey.status === "VERIFIED" && survey.priorityLevel
-                    ? ` · Priority ${survey.priorityLevel}`
-                    : ""}
-                </p>
-                {survey.reviewNote && (
-                  <p className="mt-1 text-xs text-stone-500">Reviewer: {survey.reviewNote}</p>
-                )}
-                <p className="mt-1 text-[11px] text-stone-400">
-                  {survey.households} households · submitted{" "}
-                  {survey.createdAt ? new Date(survey.createdAt).toLocaleString() : "just now"}
-                </p>
-              </article>
-            ))}
-          </div>
-        )}
+                  <p className="mt-3 text-[13.5px] text-ink-2">
+                    {survey.needQuantity} {itemLabel(survey.needItemType).toLowerCase()}
+                    {survey.status === "VERIFIED" && survey.priorityLevel
+                      ? ` · Priority ${survey.priorityLevel}`
+                      : ""}
+                  </p>
+                  {survey.reviewNote && (
+                    <p className="mt-1.5 text-[12px] text-muted">Reviewer: {survey.reviewNote}</p>
+                  )}
+                  <p className="mt-2 border-t border-dashed border-line pt-2 font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
+                    {survey.households} households ·{" "}
+                    {survey.createdAt ? new Date(survey.createdAt).toLocaleString() : "just now"}
+                  </p>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -348,16 +347,16 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="text-[11px] font-medium text-stone-600">{label}</span>
+      <span className="field-label">{label}</span>
       <input
         type={type}
         step={step}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="mt-0.5 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+        className="field-input"
       />
-      {hint && <span className="mt-1 block text-[11px] leading-snug text-stone-500">{hint}</span>}
+      {hint && <span className="mt-1.5 block text-[11px] leading-snug text-muted">{hint}</span>}
     </label>
   );
 }
@@ -373,14 +372,14 @@ function NumberField({
 }) {
   return (
     <label className="block">
-      <span className="text-[11px] font-medium text-stone-600">{label}</span>
+      <span className="field-label">{label}</span>
       <input
         type="number"
         min={0}
         inputMode="numeric"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-0.5 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+        className="field-input"
       />
     </label>
   );
@@ -397,17 +396,17 @@ function Check({
 }) {
   return (
     <label
-      className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
+      className={`flex cursor-pointer select-none items-center gap-2 border px-3 py-1.5 text-[12px] font-medium transition ${
         checked
-          ? "border-teal-600 bg-teal-50 text-teal-900"
-          : "border-stone-300 bg-white text-stone-600 hover:border-stone-400"
+          ? "border-clay bg-clay/[0.08] text-clay-dark"
+          : "border-line bg-paper-2 text-ink-2 hover:border-line-strong"
       }`}
     >
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="accent-teal-700"
+        className="h-3.5 w-3.5"
       />
       {label}
     </label>

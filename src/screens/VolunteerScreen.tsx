@@ -55,29 +55,34 @@ export function VolunteerScreen({ userId }: { userId: string }) {
 
   const list = tab === "open" ? open : mine;
 
+  const tabs: [Tab, string][] = [
+    ["open", `Open (${open.length})`],
+    ["mine", `My pickups (${activeMine})`],
+    ["surveys", `Surveys (${mySurveys})`],
+  ];
+
   return (
-    <section className="space-y-4">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <section className="space-y-5">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <StatCard label="Open pickups" value={open.length} tone="teal" />
-        <StatCard label="Your active claims" value={activeMine} tone={activeMine > 0 ? "amber" : "default"} />
-        <StatCard label="Your deliveries" value={deliveredMine} />
+        <StatCard label="Active claims" value={activeMine} tone={activeMine > 0 ? "amber" : "default"} />
+        <StatCard label="Delivered" value={deliveredMine} />
         <StatCard label="Your surveys" value={mySurveys} />
       </div>
 
-      <div role="tablist" className="grid grid-cols-3 rounded-xl bg-stone-200 p-1 text-xs font-semibold">
-        {(
-          [
-            ["open", `Open (${open.length})`],
-            ["mine", `My pickups (${activeMine})`],
-            ["surveys", `Surveys (${mySurveys})`],
-          ] as const
-        ).map(([value, label]) => (
+      <div role="tablist" aria-label="Volunteer workspace" className="grid grid-cols-3 border-b border-ink/25">
+        {tabs.map(([value, label]) => (
           <button
             key={value}
+            type="button"
             role="tab"
             aria-selected={tab === value}
             onClick={() => setTab(value)}
-            className={`rounded-lg py-2 transition ${tab === value ? "bg-white text-stone-900 shadow-sm" : "text-stone-500"}`}
+            className={`relative -mb-px py-3 text-[12.5px] font-semibold transition ${
+              tab === value
+                ? "text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-clay"
+                : "text-muted hover:text-ink"
+            }`}
           >
             {label}
           </button>
@@ -92,7 +97,9 @@ export function VolunteerScreen({ userId }: { userId: string }) {
       {tab === "surveys" ? (
         <SurveyPanel userId={userId} />
       ) : board.loading ? (
-        <p className="text-center text-sm text-stone-500">Loading…</p>
+        <p className="py-8 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+          Loading…
+        </p>
       ) : list.length === 0 ? (
         tab === "open" ? (
           <EmptyState title="Nothing to pick up right now" hint="New pickups appear here as soon as a need is matched." />
@@ -111,28 +118,16 @@ export function VolunteerScreen({ userId }: { userId: string }) {
                 need={board.needById.get(pickup.needId)}
               >
                 {pickup.status === "OPEN" && (
-                  <button
-                    disabled={busy}
-                    onClick={() => claim(pickup.id)}
-                    className="flex-1 rounded-xl bg-teal-700 py-2 font-semibold text-white transition hover:bg-teal-800 disabled:opacity-50"
-                  >
+                  <button type="button" disabled={busy} onClick={() => claim(pickup.id)} className="btn btn-primary btn-sm flex-1">
                     {busy ? "Claiming…" : "Claim"}
                   </button>
                 )}
                 {pickup.status === "CLAIMED" && (
                   <>
-                    <button
-                      disabled={busy}
-                      onClick={() => deliver(pickup.id)}
-                      className="flex-1 rounded-xl bg-emerald-600 py-2 font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
-                    >
+                    <button type="button" disabled={busy} onClick={() => deliver(pickup.id)} className="btn btn-ink btn-sm flex-1">
                       {busy ? "Saving…" : "Delivered"}
                     </button>
-                    <button
-                      disabled={busy}
-                      onClick={() => release(pickup.id)}
-                      className="rounded-xl border border-stone-300 px-4 py-2 text-sm font-medium text-stone-600 transition hover:bg-stone-50 disabled:opacity-50"
-                    >
+                    <button type="button" disabled={busy} onClick={() => release(pickup.id)} className="btn btn-outline btn-sm">
                       Release
                     </button>
                   </>

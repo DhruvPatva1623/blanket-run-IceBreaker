@@ -1,22 +1,17 @@
 import type { ReactNode } from "react";
 import { Link } from "../router";
 
-export const container = "mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8";
+export const container = "mx-auto w-full max-w-6xl px-5 sm:px-7 lg:px-8";
 
-export const buttonPrimary =
-  "inline-flex items-center justify-center gap-1.5 rounded-full bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2";
-
-export const buttonSecondary =
-  "inline-flex items-center justify-center gap-1.5 rounded-full border border-stone-300 bg-white px-5 py-2.5 text-sm font-semibold text-stone-700 shadow-sm transition hover:border-stone-400 hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2";
-
-export const buttonOnDark =
-  "inline-flex items-center justify-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-teal-800 shadow-sm transition hover:bg-teal-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-teal-900";
-
-export const buttonGhostOnDark =
-  "inline-flex items-center justify-center gap-1.5 rounded-full border border-white/30 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-teal-900";
+/* Button recipes are defined in index.css so pages stay consistent. */
+export const buttonPrimary = "btn btn-primary";
+export const buttonSecondary = "btn btn-outline";
+export const buttonOnDark = "btn btn-light";
+export const buttonGhostOnDark = "btn btn-outline-light";
 
 type IconName =
   | "arrow-right"
+  | "arrow-down"
   | "check"
   | "shield"
   | "lock"
@@ -28,14 +23,15 @@ type IconName =
   | "clock";
 
 const ICON_PATHS: Record<IconName, ReactNode> = {
-  "arrow-right": <path d="M5 12h14m-6-6 6 6-6 6" />,
+  "arrow-right": <path d="M4.5 12h15m-6-6 6 6-6 6" />,
+  "arrow-down": <path d="M12 4.5v15m-6-6 6 6 6-6" />,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   shield: (
     <path d="M12 3.5 5 6.5v5c0 4.3 2.9 7.6 7 9 4.1-1.4 7-4.7 7-9v-5l-7-3Zm-2.7 8.6 2 2 3.8-4" />
   ),
   lock: (
     <>
-      <rect x="5" y="10.5" width="14" height="9.5" rx="2" />
+      <rect x="5" y="10.5" width="14" height="9.5" rx="1.5" />
       <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
     </>
   ),
@@ -43,7 +39,7 @@ const ICON_PATHS: Record<IconName, ReactNode> = {
   close: <path d="m6 6 12 12M18 6 6 18" />,
   mail: (
     <>
-      <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
+      <rect x="3.5" y="5.5" width="17" height="13" rx="1.5" />
       <path d="m4 7 8 6 8-6" />
     </>
   ),
@@ -53,7 +49,7 @@ const ICON_PATHS: Record<IconName, ReactNode> = {
       <path d="M12 10v4.2M12 16.8v.2" />
     </>
   ),
-  external: <path d="M9 5H5.5A1.5 1.5 0 0 0 4 6.5v12A1.5 1.5 0 0 0 5.5 20h12a1.5 1.5 0 0 0 1.5-1.5V15M14 4h6v6M20 4l-9 9" />,
+  external: <path d="M9 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19h11a1.5 1.5 0 0 0 1.5-1.5V15M14 4h6v6M20 4l-9 9" />,
   clock: (
     <>
       <circle cx="12" cy="12" r="8.5" />
@@ -74,7 +70,7 @@ export function Icon({
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth="1.7"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -86,12 +82,14 @@ export function Icon({
 }
 
 export function SectionHeading({
+  index,
   eyebrow,
   title,
   description,
   align = "left",
   dark = false,
 }: {
+  index?: string;
   eyebrow?: string;
   title: string;
   description?: string;
@@ -100,26 +98,32 @@ export function SectionHeading({
 }) {
   return (
     <div className={align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
-      {eyebrow && (
+      {(index || eyebrow) && (
         <p
-          className={`text-[11px] font-bold uppercase tracking-[0.18em] ${
-            dark ? "text-teal-300" : "text-teal-700"
+          className={`font-mono text-[11px] font-medium uppercase tracking-[0.14em] ${
+            dark ? "text-gold" : "text-clay-dark"
           }`}
         >
+          {index && (
+            <span className={dark ? "text-paper-2/45" : "text-muted"}>
+              {index}
+              {eyebrow ? " / " : ""}
+            </span>
+          )}
           {eyebrow}
         </p>
       )}
       <h2
-        className={`mt-2 text-2xl font-black tracking-tight sm:text-3xl ${
-          dark ? "text-white" : "text-stone-900"
+        className={`mt-3 font-display text-[1.9rem] font-medium leading-[1.06] tracking-[-0.02em] sm:text-[2.4rem] ${
+          dark ? "text-paper-2" : "text-ink"
         }`}
       >
         {title}
       </h2>
       {description && (
         <p
-          className={`mt-3 text-sm leading-relaxed sm:text-base ${
-            dark ? "text-teal-50/80" : "text-stone-600"
+          className={`mt-4 text-[15px] leading-relaxed ${
+            dark ? "text-paper-2/70" : "text-ink-2"
           }`}
         >
           {description}
@@ -137,36 +141,24 @@ export function CtaBand({
   text?: string;
 }) {
   return (
-    <section className="py-14 sm:py-16">
+    <section className="ink-weave border-t border-navy-deep">
       <div className={container}>
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-teal-900 via-teal-800 to-teal-700 px-6 py-10 shadow-xl sm:px-10 sm:py-12">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-amber-300/20 blur-2xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-teal-400/20 blur-2xl"
-          />
-          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-xl">
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-teal-200">
-                Ready when you are
-              </p>
-              <h2 className="mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">
-                {title}
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-teal-50/85">{text}</p>
-            </div>
-            <div className="flex flex-wrap gap-2.5">
-              <Link to="/app" className={buttonOnDark}>
-                Open the app
-                <Icon name="arrow-right" />
-              </Link>
-              <Link to="/contact" className={buttonGhostOnDark}>
-                Contact the team
-              </Link>
-            </div>
+        <div className="flex flex-col gap-8 py-16 sm:py-20 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+          <div className="max-w-2xl">
+            <p className="kicker-light">Ready when you are</p>
+            <h2 className="mt-4 font-display text-[2rem] font-medium leading-[1.05] tracking-[-0.02em] text-paper-2 sm:text-[2.75rem]">
+              {title}
+            </h2>
+            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-paper-2/65">{text}</p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-3">
+            <Link to="/app" className={buttonOnDark}>
+              Open the app
+              <Icon name="arrow-right" />
+            </Link>
+            <Link to="/contact" className={buttonGhostOnDark}>
+              Contact the team
+            </Link>
           </div>
         </div>
       </div>
@@ -176,21 +168,21 @@ export function CtaBand({
 
 export function Breadcrumbs({ items }: { items: { label: string; to?: string }[] }) {
   return (
-    <nav aria-label="Breadcrumb" className="text-xs text-stone-500">
-      <ol className="flex flex-wrap items-center gap-1.5">
+    <nav aria-label="Breadcrumb">
+      <ol className="flex flex-wrap items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-muted">
         {items.map((item, index) => (
-          <li key={item.label} className="flex items-center gap-1.5">
+          <li key={item.label} className="flex items-center gap-2">
             {index > 0 && (
-              <span aria-hidden="true" className="text-stone-300">
+              <span aria-hidden="true" className="text-clay">
                 /
               </span>
             )}
             {item.to ? (
-              <Link to={item.to} className="font-medium text-stone-600 transition hover:text-teal-700">
+              <Link to={item.to} className="transition hover:text-clay-dark">
                 {item.label}
               </Link>
             ) : (
-              <span aria-current="page" className="font-semibold text-stone-800">
+              <span aria-current="page" className="text-ink">
                 {item.label}
               </span>
             )}
@@ -198,5 +190,35 @@ export function Breadcrumbs({ items }: { items: { label: string; to?: string }[]
         ))}
       </ol>
     </nav>
+  );
+}
+
+export function PageHeader({
+  crumbs,
+  kicker,
+  title,
+  lead,
+  children,
+}: {
+  crumbs: { label: string; to?: string }[];
+  kicker: string;
+  title: ReactNode;
+  lead: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <section className="paper-weave border-b border-line">
+      <div className={`${container} pb-12 pt-10 sm:pb-16 sm:pt-14`}>
+        <Breadcrumbs items={crumbs} />
+        <p className="kicker mt-8">{kicker}</p>
+        <h1 className="mt-3 max-w-4xl font-display text-[2.35rem] font-medium leading-[1.02] tracking-[-0.025em] text-ink sm:text-[3rem] lg:text-[3.6rem]">
+          {title}
+        </h1>
+        <div className="mt-5 max-w-2xl text-[16px] leading-relaxed text-ink-2 sm:text-[17px]">
+          {lead}
+        </div>
+        {children}
+      </div>
+    </section>
   );
 }

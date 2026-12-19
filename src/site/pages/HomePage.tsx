@@ -1,5 +1,5 @@
 import { Link } from "../../router";
-import { BrandMark, RoleIcon } from "../../components/Brand";
+import { RoleIcon } from "../../components/Brand";
 import { StatusBadge } from "../../components/StatusBadge";
 import { ROLE_OPTIONS } from "../../lib/role";
 import { FAQS, ROLE_DETAILS, SAFEGUARDS, STEPS } from "../content";
@@ -9,18 +9,15 @@ import {
   Icon,
   SectionHeading,
   buttonPrimary,
-  buttonSecondary,
   container,
 } from "../ui";
 
 const STATS = [
-  { value: "5", label: "roles on one board", note: "Points, shelters, volunteers, donors, coordinators" },
-  { value: "9", label: "item types tracked", note: "Clothing, food, education, hygiene, healthcare" },
-  { value: "1", label: "claim per pickup", note: "Conditional writes stop double claims" },
-  { value: "0", label: "unverified allocations", note: "Surveys are checked before stock moves" },
+  { value: "5", label: "Roles on one board", note: "Points, shelters, volunteers, donors, coordinators" },
+  { value: "9", label: "Item types tracked", note: "Clothing, food, education, hygiene, healthcare" },
+  { value: "1", label: "Claim per pickup", note: "Conditional writes stop double claims" },
+  { value: "0", label: "Unverified allocations", note: "Surveys are checked before stock moves" },
 ];
-
-const TRUST_POINTS = ["Verified community surveys", "One-claim pickup locks", "Signed delivery records"];
 
 const HERO_PICKUPS = [
   {
@@ -44,42 +41,48 @@ const HERO_PICKUPS = [
   },
 ];
 
-function HeroBoard() {
+function DispatchLedger() {
   return (
     <div className="relative">
-      <div
-        aria-hidden="true"
-        className="absolute -inset-5 -z-10 rounded-[2.25rem] bg-gradient-to-br from-teal-200/60 via-white to-amber-100/70 blur-2xl"
-      />
-      <div className="rounded-3xl border border-stone-200 bg-white p-4 shadow-2xl shadow-stone-300/40 sm:p-5">
-        <div className="flex items-center justify-between gap-3">
+      <div className="card card-ink-shadow overflow-hidden">
+        <div className="flex items-center justify-between gap-4 border-b border-ink/15 px-5 py-4 sm:px-6">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-teal-700">Live board</p>
-            <p className="text-base font-bold tracking-tight text-stone-900">Pickups right now</p>
+            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-clay-dark">
+              Dispatch ledger
+            </p>
+            <p className="mt-1.5 font-display text-[1.5rem] font-medium leading-none tracking-[-0.015em] text-ink">
+              Pickups today
+            </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
-            <span aria-hidden="true" className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-pine">
+            <span aria-hidden="true" className="h-1.5 w-1.5 animate-pulse rounded-full bg-pine" />
             Live
           </span>
         </div>
 
-        <ul className="mt-4 space-y-2.5">
+        <ul>
           {HERO_PICKUPS.map((pickup) => (
             <li
               key={pickup.qty}
-              className="rounded-2xl border border-stone-200 bg-stone-50/70 p-3.5"
+              className="border-b border-dashed border-ink/15 px-5 py-4 last:border-b-0 sm:px-6"
             >
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-sm font-bold text-stone-900">{pickup.qty}</p>
+              <div className="flex items-start justify-between gap-3">
+                <p className="font-display text-[1.3rem] font-medium leading-tight tracking-[-0.01em] text-ink">
+                  {pickup.qty}
+                </p>
                 <StatusBadge status={pickup.status} />
               </div>
-              <p className="mt-1 text-xs text-stone-500">
-                {pickup.from} <span aria-hidden="true">→</span> {pickup.to}
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[12.5px] text-muted">
+                <span className="text-ink-2">{pickup.from}</span>
+                <span aria-hidden="true" className="text-clay">
+                  →
+                </span>
+                <span>{pickup.to}</span>
               </p>
               {pickup.code && (
-                <p className="mt-1.5 text-[11px] text-stone-500">
-                  Handover code{" "}
-                  <span className="rounded-md border border-stone-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-widest text-stone-700">
+                <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+                  Handover code
+                  <span className="ml-2 border border-ink/20 bg-paper px-1.5 py-0.5 font-semibold tracking-[0.14em] text-ink">
                     {pickup.code}
                   </span>
                 </p>
@@ -88,28 +91,35 @@ function HeroBoard() {
           ))}
         </ul>
 
-        <div className="mt-4 grid grid-cols-3 gap-2 border-t border-stone-100 pt-3 text-center">
+        <div className="grid grid-cols-3 border-t border-ink/15 bg-paper/60">
           {[
-            ["3", "open"],
-            ["1", "claimed"],
-            ["12", "delivered"],
-          ].map(([value, label]) => (
-            <div key={label}>
-              <p className="text-lg font-black tabular-nums text-stone-900">{value}</p>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-stone-400">{label}</p>
+            ["3", "Open"],
+            ["1", "Claimed"],
+            ["12", "Delivered"],
+          ].map(([value, label], index) => (
+            <div
+              key={label}
+              className={`px-5 py-4 sm:px-6 ${index > 0 ? "border-l border-ink/10" : ""}`}
+            >
+              <p className="font-display text-[1.75rem] font-medium leading-none tracking-[-0.015em] text-ink">
+                {value}
+              </p>
+              <p className="mt-1 font-mono text-[9.5px] font-medium uppercase tracking-[0.1em] text-muted">
+                {label}
+              </p>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="absolute -bottom-5 -left-3 hidden items-center gap-2.5 rounded-2xl border border-stone-200 bg-white px-3.5 py-2.5 shadow-lg shadow-stone-300/40 sm:flex">
-        <span className="grid h-8 w-8 place-items-center rounded-xl bg-teal-50 text-teal-700">
-          <Icon name="shield" className="h-4 w-4" />
-        </span>
-        <span className="leading-tight">
-          <span className="block text-[11px] font-bold text-stone-900">Survey verified</span>
-          <span className="block text-[10px] text-stone-500">Priority 1 · score 560</span>
-        </span>
+      {/* Rubber stamp */}
+      <div className="absolute -right-4 -top-5 hidden rotate-[5deg] border-2 border-clay bg-paper-2 px-3.5 py-2 sm:block">
+        <p className="font-mono text-[9.5px] font-bold uppercase tracking-[0.16em] text-clay-dark">
+          Survey verified
+        </p>
+        <p className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-muted">
+          Priority 1 · score 560
+        </p>
       </div>
     </div>
   );
@@ -119,145 +129,181 @@ export function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-stone-200 bg-stone-50 bg-[radial-gradient(1100px_520px_at_10%_-10%,#ccfbf1_0%,transparent_60%),radial-gradient(900px_480px_at_100%_0%,#fef3c7_0%,transparent_55%)]">
-        <div className={`${container} grid gap-12 pb-20 pt-12 sm:pt-16 lg:grid-cols-[1.12fr_0.88fr] lg:items-center lg:gap-12 lg:pb-24 lg:pt-20`}>
+      <section className="paper-weave relative overflow-hidden border-b border-line">
+        <div
+          className={`${container} grid gap-14 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1.06fr_0.94fr] lg:items-center lg:gap-14 lg:pb-24 lg:pt-20`}
+        >
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-white/80 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-teal-800 shadow-sm">
-              <BrandMark className="h-5 w-5 rounded-md" />
-              Community logistics, coordinated
-            </span>
-            <h1 className="mt-5 text-4xl font-black leading-[1.04] tracking-tight text-stone-900 sm:text-5xl lg:text-[3.4rem]">
-              Every blanket.
-              <span className="block text-teal-700">Tracked end to end.</span>
+            <p className="flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-clay-dark">
+              <span aria-hidden="true" className="h-px w-8 bg-clay" />
+              Donor to doorstep · one live board
+            </p>
+            <h1 className="mt-6 font-display text-[2.85rem] font-medium leading-[0.97] tracking-[-0.032em] text-ink sm:text-[3.7rem] lg:text-[4.15rem]">
+              Every blanket,
+              <em className="block italic text-clay">tracked end to end.</em>
             </h1>
-            <p className="mt-5 max-w-lg text-base leading-relaxed text-stone-600 sm:text-lg">
+            <p className="mt-6 max-w-[35rem] text-[16.5px] leading-[1.65] text-ink-2">
               Blanket Run connects donors, collection points, shelters, volunteers and coordinators on
-              one live board. Inventory stays current, community needs are verified, and every
+              one shared board. Inventory stays current, community needs are verified, and every
               delivery leaves a record.
             </p>
 
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
               <Link to="/app" className={buttonPrimary}>
                 Open the live board
                 <Icon name="arrow-right" />
               </Link>
-              <Link to="/how-it-works" className={buttonSecondary}>
+              <Link
+                to="/how-it-works"
+                className="inline-flex items-center gap-2 border-b border-ink/30 pb-1 text-[13.5px] font-semibold text-ink transition hover:border-clay hover:text-clay-dark"
+              >
                 See how it works
+                <Icon name="arrow-right" className="h-3.5 w-3.5" />
               </Link>
             </div>
 
-            <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-stone-600">
-              {TRUST_POINTS.map((point) => (
-                <li key={point} className="flex items-center gap-1.5">
-                  <Icon name="check" className="h-4 w-4 text-teal-700" />
-                  {point}
+            <ul className="mt-11 flex flex-wrap gap-x-7 gap-y-2 border-t border-ink/15 pt-4 font-mono text-[10.5px] font-medium uppercase tracking-[0.09em] text-muted">
+              {["Verified surveys", "One-claim pickups", "Signed delivery records"].map((item) => (
+                <li key={item} className="flex items-center gap-2">
+                  <span aria-hidden="true" className="h-1.5 w-1.5 bg-pine" />
+                  {item}
                 </li>
               ))}
             </ul>
           </div>
 
-          <HeroBoard />
+          <DispatchLedger />
         </div>
       </section>
 
-      {/* Stats band */}
-      <section className="border-b border-stone-200 bg-white">
-        <div className={`${container} grid grid-cols-2 gap-6 py-8 lg:grid-cols-4 lg:py-10`}>
+      {/* Editorial statement */}
+      <section className="bg-navy-deep text-paper-2">
+        <div
+          className={`${container} grid gap-7 py-12 md:grid-cols-[9rem_minmax(0,1fr)] md:gap-10 md:py-16`}
+        >
+          <p className="kicker-light pt-1.5">The problem</p>
+          <div className="grid gap-7 lg:grid-cols-[1.3fr_0.7fr] lg:gap-14">
+            <p className="font-display text-[1.6rem] font-normal leading-[1.28] tracking-[-0.015em] text-paper-2 sm:text-[2rem]">
+              Winter donations pile up at collection points while shelters run short. The hard part
+              isn&apos;t generosity — it&apos;s knowing what is in stock, what a community actually
+              needs, and who is already on the way.
+            </p>
+            <p className="max-w-sm text-[14px] leading-relaxed text-paper-2/65 lg:pt-1.5">
+              Blanket Run is one shared board for that gap: live stock, verified needs, one-claim
+              pickups and a written record of every handover.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Stats */}
+      <section className="border-b border-line bg-paper-2">
+        <div className={`${container} grid grid-cols-2 gap-x-6 gap-y-9 py-11 lg:grid-cols-4 lg:py-14`}>
           {STATS.map((stat) => (
-            <div key={stat.label}>
-              <p className="text-3xl font-black tracking-tight text-teal-800 sm:text-4xl">{stat.value}</p>
-              <p className="mt-0.5 text-sm font-semibold text-stone-800">{stat.label}</p>
-              <p className="mt-1 text-xs leading-relaxed text-stone-500">{stat.note}</p>
+            <div key={stat.label} className="border-l-2 border-clay pl-4 sm:pl-5">
+              <p className="font-display text-[2.5rem] font-medium leading-none tracking-[-0.02em] text-ink">
+                {stat.value}
+              </p>
+              <p className="mt-2.5 text-[13.5px] font-semibold text-ink">{stat.label}</p>
+              <p className="mt-1 text-[12px] leading-snug text-muted">{stat.note}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* How it works preview */}
-      <section className="py-14 sm:py-20">
+      <section className="py-16 sm:py-24">
         <div className={container}>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <SectionHeading
-              eyebrow="How it works"
+              index="01"
+              eyebrow="The process"
               title="From first donation to verified doorstep."
               description="Seven steps, each with a rule that keeps the board trustworthy — for donors, for volunteers and for the communities they serve."
             />
-            <Link
-              to="/how-it-works"
-              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-teal-700 transition hover:text-teal-900"
-            >
-              Full process <Icon name="arrow-right" />
+            <Link to="/how-it-works" className="link-arrow shrink-0 pb-1">
+              Full process <Icon name="arrow-right" className="h-3.5 w-3.5" />
             </Link>
           </div>
 
-          <ol className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-10 border-t border-ink/25">
             {STEPS.slice(0, 4).map((step) => (
               <li
                 key={step.number}
-                className="flex flex-col rounded-2xl border border-stone-200 bg-white p-5 shadow-sm"
+                className="grid gap-2.5 border-b border-line py-6 sm:grid-cols-[4rem_minmax(0,1.05fr)_minmax(0,1fr)] sm:gap-6 lg:gap-10"
               >
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-teal-50 text-sm font-black text-teal-800">
+                <span className="font-display text-[1.45rem] leading-none text-clay">
                   {step.number}
                 </span>
-                <h3 className="mt-4 text-base font-bold tracking-tight text-stone-900">{step.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-stone-600">{step.text}</p>
-                <p className="mt-3 flex items-start gap-1.5 border-t border-stone-100 pt-3 text-xs font-medium leading-snug text-teal-800">
-                  <Icon name="shield" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                  {step.rule}
-                </p>
+                <h3 className="font-display text-[1.45rem] font-medium leading-tight tracking-[-0.012em] text-ink">
+                  {step.title}
+                </h3>
+                <div>
+                  <p className="text-[14px] leading-relaxed text-ink-2">{step.text}</p>
+                  <p className="mt-2.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-clay-dark">
+                      Rule
+                    </span>
+                    <span className="text-[12px] leading-snug text-muted">{step.rule}</span>
+                  </p>
+                </div>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      {/* Roles preview */}
-      <section className="border-y border-stone-200 bg-stone-50 py-14 sm:py-20">
+      {/* Roles directory */}
+      <section className="border-y border-line bg-paper-2 py-16 sm:py-24">
         <div className={container}>
           <SectionHeading
+            index="02"
             eyebrow="Built for every role"
             title="Five roles. One shared picture."
             description="Everyone sees the workspace they need — and nothing they don't. A role is picked once at setup and locked to the account."
           />
 
-          <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {ROLE_OPTIONS.map((role) => (
+          <div className="mt-10 grid border-l border-t border-line sm:grid-cols-2 lg:grid-cols-3">
+            {ROLE_OPTIONS.map((role, index) => (
               <Link
                 key={role.value}
                 to={`/roles#${roleSlug(role.value)}`}
-                className="group flex flex-col rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md"
+                className="group flex flex-col border-b border-r border-line bg-paper-2 p-6 transition hover:bg-paper sm:p-7"
               >
-                <div className="flex items-center gap-3">
-                  <RoleIcon role={role.value} className="h-11 w-11" />
-                  <h3 className="text-base font-bold tracking-tight text-stone-900">{role.title}</h3>
+                <div className="flex items-start justify-between gap-3">
+                  <RoleIcon role={role.value} className="h-10 w-10" />
+                  <span className="font-mono text-[10px] tracking-[0.12em] text-muted">
+                    R-0{index + 1}
+                  </span>
                 </div>
-                <p className="mt-3 flex-1 text-sm leading-relaxed text-stone-600">
+                <h3 className="mt-6 font-display text-[1.55rem] font-medium leading-none tracking-[-0.015em] text-ink">
+                  {role.title}
+                </h3>
+                <p className="mt-3 flex-1 text-[13.5px] leading-relaxed text-ink-2">
                   {ROLE_DETAILS[role.value].summary}
                 </p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700">
+                <span className="link-arrow mt-6">
                   Explore role{" "}
                   <Icon
                     name="arrow-right"
-                    className="h-3.5 w-3.5 transition group-hover:translate-x-0.5"
+                    className="h-3.5 w-3.5 transition group-hover:translate-x-1"
                   />
                 </span>
               </Link>
             ))}
 
-            <div className="flex flex-col justify-between rounded-2xl border border-dashed border-teal-300 bg-teal-50/60 p-5">
+            <div className="flex flex-col justify-between border-b border-r border-line bg-paper p-6 sm:p-7">
               <div>
-                <h3 className="text-base font-bold tracking-tight text-stone-900">
+                <p className="font-mono text-[10px] tracking-[0.12em] text-muted">R-06</p>
+                <h3 className="mt-6 font-display text-[1.55rem] font-medium leading-[1.1] tracking-[-0.015em] text-ink">
                   Not sure where you fit?
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-stone-600">
+                <p className="mt-3 text-[13.5px] leading-relaxed text-ink-2">
                   Compare what each role can do, the responsibilities that come with it, and the rules
                   that apply to everyone.
                 </p>
               </div>
-              <Link
-                to="/roles"
-                className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-teal-800"
-              >
+              <Link to="/roles" className="link-arrow mt-6">
                 Compare all roles <Icon name="arrow-right" className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -266,49 +312,50 @@ export function HomePage() {
       </section>
 
       {/* Safeguards */}
-      <section className="py-14 sm:py-20">
+      <section className="ink-weave py-16 text-paper-2 sm:py-24">
         <div className={container}>
           <SectionHeading
-            eyebrow="Built to be accountable"
+            dark
+            index="03"
+            eyebrow="Safeguards"
             title="Trust is a system, not a promise."
             description="Safeguards are enforced in the backend — not just hidden in the interface. Every role plays by the same rules."
           />
-          <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {SAFEGUARDS.map((item) => (
-              <div key={item.title} className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-teal-50 text-teal-700">
-                  <Icon name="shield" className="h-5 w-5" />
+
+          <div className="mt-11 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+            {SAFEGUARDS.map((item, index) => (
+              <div key={item.title} className="border-t border-paper-2/20 pt-5">
+                <span className="font-mono text-[10px] tracking-[0.12em] text-gold">
+                  S-0{index + 1}
                 </span>
-                <h3 className="mt-3.5 text-sm font-bold text-stone-900">{item.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-stone-600">{item.text}</p>
+                <h3 className="mt-3 font-display text-[1.35rem] font-medium leading-tight tracking-[-0.01em] text-paper-2">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-[13.5px] leading-relaxed text-paper-2/65">{item.text}</p>
               </div>
             ))}
           </div>
 
-          <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-stone-200 bg-stone-50 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-            <div className="flex items-start gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-teal-700 shadow-sm">
+          <div className="mt-12 flex flex-col gap-6 border border-paper-2/15 bg-paper-2/[0.04] p-6 sm:p-7 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-start gap-4">
+              <span className="grid h-10 w-10 shrink-0 place-items-center border border-paper-2/25 text-gold">
                 <Icon name="lock" className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-sm font-bold text-stone-900">Privacy by design</p>
-                <p className="mt-0.5 max-w-2xl text-xs leading-relaxed text-stone-600">
-                  Surveys record household counts, not beneficiary identities. Your email is never shown
-                  to other users. Read exactly what we collect and why in our Privacy Policy.
+                <p className="font-display text-[1.3rem] font-medium leading-tight text-paper-2">
+                  Privacy by design
+                </p>
+                <p className="mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-paper-2/65">
+                  Surveys record household counts, not beneficiary identities. Your email is never
+                  shown to other users. Read exactly what we collect and why in our Privacy Policy.
                 </p>
               </div>
             </div>
-            <div className="flex shrink-0 flex-wrap gap-2">
-              <Link
-                to="/privacy"
-                className="rounded-full border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-700 transition hover:border-stone-400"
-              >
+            <div className="flex shrink-0 flex-wrap gap-2.5">
+              <Link to="/privacy" className="btn btn-outline-light btn-sm">
                 Privacy Policy
               </Link>
-              <Link
-                to="/terms"
-                className="rounded-full border border-stone-300 bg-white px-4 py-2 text-xs font-semibold text-stone-700 transition hover:border-stone-400"
-              >
+              <Link to="/terms" className="btn btn-outline-light btn-sm">
                 Terms of Use
               </Link>
             </div>
@@ -317,32 +364,31 @@ export function HomePage() {
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="scroll-mt-24 border-t border-stone-200 bg-stone-50 py-14 sm:py-20">
-        <div className={container}>
-          <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
-            <SectionHeading
-              eyebrow="Questions"
-              title="Good to know before you open the board."
-              description="A few things people ask first. More answers are on the How it works page."
-            />
-            <div className="divide-y divide-stone-200 rounded-2xl border border-stone-200 bg-white shadow-sm">
-              {FAQS.slice(0, 5).map((faq, index) => (
-                <details key={faq.q} className="group px-5 py-4" open={index === 0}>
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-stone-900">
-                    {faq.q}
-                    <span
-                      aria-hidden="true"
-                      className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-stone-200 text-stone-500 transition group-open:rotate-45"
-                    >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5">
-                        <path d="M12 5v14M5 12h14" strokeLinecap="round" />
-                      </svg>
-                    </span>
-                  </summary>
-                  <p className="mt-2 text-sm leading-relaxed text-stone-600">{faq.a}</p>
-                </details>
-              ))}
-            </div>
+      <section id="faq" className="scroll-mt-28 py-16 sm:py-24">
+        <div className={`${container} grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-16`}>
+          <SectionHeading
+            index="04"
+            eyebrow="Questions"
+            title="Good to know before you open the board."
+            description="A few things people ask first. More answers are on the How it works page."
+          />
+          <div className="border-t border-ink/25">
+            {FAQS.slice(0, 5).map((faq, index) => (
+              <details key={faq.q} className="group border-b border-line py-5" open={index === 0}>
+                <summary className="flex cursor-pointer list-none items-baseline justify-between gap-4 text-[15.5px] font-semibold text-ink">
+                  {faq.q}
+                  <span
+                    aria-hidden="true"
+                    className="font-mono text-[18px] font-normal leading-none text-clay transition group-open:rotate-45"
+                  >
+                    +
+                  </span>
+                </summary>
+                <p className="mt-2.5 max-w-2xl pr-6 text-[14px] leading-relaxed text-ink-2">
+                  {faq.a}
+                </p>
+              </details>
+            ))}
           </div>
         </div>
       </section>

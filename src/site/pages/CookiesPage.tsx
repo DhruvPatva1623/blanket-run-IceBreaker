@@ -94,31 +94,31 @@ export function CookiesPage() {
       </LegalSection>
 
       <LegalSection id="table" title="4. What we actually store">
-        <div className="mt-4 overflow-x-auto rounded-xl border border-stone-200">
-          <table className="w-full min-w-[640px] border-collapse text-left text-xs">
-            <thead className="bg-stone-50 text-[10px] uppercase tracking-wider text-stone-500">
+        <div className="mt-4 overflow-x-auto border border-line bg-paper-2">
+          <table className="w-full min-w-[660px] border-collapse text-left text-[12px]">
+            <thead className="border-b border-ink/20 bg-paper font-mono text-[9.5px] uppercase tracking-[0.1em] text-muted">
               <tr>
-                <th scope="col" className="px-3 py-2.5 font-bold">Name</th>
-                <th scope="col" className="px-3 py-2.5 font-bold">Type</th>
-                <th scope="col" className="px-3 py-2.5 font-bold">Category</th>
-                <th scope="col" className="px-3 py-2.5 font-bold">Purpose</th>
-                <th scope="col" className="px-3 py-2.5 font-bold">Duration</th>
+                <th scope="col" className="px-3 py-3 font-medium">Name</th>
+                <th scope="col" className="px-3 py-3 font-medium">Type</th>
+                <th scope="col" className="px-3 py-3 font-medium">Category</th>
+                <th scope="col" className="px-3 py-3 font-medium">Purpose</th>
+                <th scope="col" className="px-3 py-3 font-medium">Duration</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100">
+            <tbody className="divide-y divide-line">
               {ROWS.map((row) => (
                 <tr key={row.name} className="align-top">
-                  <td className="px-3 py-3 font-mono text-[11px] font-semibold text-stone-800">{row.name}</td>
-                  <td className="whitespace-nowrap px-3 py-3 text-stone-600">{row.type}</td>
-                  <td className="whitespace-nowrap px-3 py-3 text-stone-600">{row.category}</td>
-                  <td className="px-3 py-3 leading-relaxed text-stone-600">{row.purpose}</td>
-                  <td className="whitespace-nowrap px-3 py-3 text-stone-500">{row.duration}</td>
+                  <td className="px-3 py-3.5 font-mono text-[11px] font-semibold text-ink">{row.name}</td>
+                  <td className="whitespace-nowrap px-3 py-3.5 text-ink-2">{row.type}</td>
+                  <td className="whitespace-nowrap px-3 py-3.5 text-ink-2">{row.category}</td>
+                  <td className="px-3 py-3.5 leading-relaxed text-ink-2">{row.purpose}</td>
+                  <td className="whitespace-nowrap px-3 py-3.5 text-[11.5px] text-muted">{row.duration}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <span className="mt-2 block text-xs text-stone-500">
+        <span className="mt-2.5 block text-[12px] text-muted">
           Preview-build keys are only created when the website is running in preview mode. Production
           sign-in tokens are only created when you sign in with Amazon Cognito.
         </span>
@@ -132,7 +132,7 @@ export function CookiesPage() {
         <button
           type="button"
           onClick={openCookieSettings}
-          className="mt-3 inline-flex items-center gap-2 rounded-full bg-teal-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-teal-800"
+          className="btn btn-primary btn-sm mt-4"
         >
           Open cookie settings
         </button>

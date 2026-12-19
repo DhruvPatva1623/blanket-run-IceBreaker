@@ -1,19 +1,19 @@
 const STYLES: Record<string, string> = {
-  OPEN: "bg-emerald-100 text-emerald-800 ring-emerald-600/10",
-  CLAIMED: "bg-amber-100 text-amber-900 ring-amber-600/10",
-  DELIVERED: "bg-stone-200 text-stone-600 ring-stone-500/10",
-  FILLED: "bg-sky-100 text-sky-800 ring-sky-600/10",
-  CANCELLED: "bg-stone-200 text-stone-500 ring-stone-500/10",
-  PENDING: "bg-amber-100 text-amber-900 ring-amber-600/10",
-  VERIFIED: "bg-emerald-100 text-emerald-800 ring-emerald-600/10",
-  REJECTED: "bg-red-100 text-red-800 ring-red-600/10",
+  OPEN: "border-pine/40 bg-pine/[0.08] text-pine-dark",
+  CLAIMED: "border-gold/60 bg-gold/[0.16] text-gold-dark",
+  DELIVERED: "border-navy/25 bg-navy/[0.07] text-navy",
+  FILLED: "border-navy bg-navy text-paper-2",
+  CANCELLED: "border-line-strong bg-paper-3 text-muted",
+  PENDING: "border-gold/60 bg-gold/[0.16] text-gold-dark",
+  VERIFIED: "border-pine/40 bg-pine/[0.08] text-pine-dark",
+  REJECTED: "border-danger/40 bg-danger/[0.07] text-danger",
 };
 
 export function StatusBadge({ status }: { status: string }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ring-1 ring-inset ${
-        STYLES[status] ?? "bg-stone-200 text-stone-600 ring-stone-500/10"
+      className={`inline-flex shrink-0 items-center rounded-[2px] border px-1.5 py-[3px] font-mono text-[9.5px] font-semibold uppercase leading-none tracking-[0.1em] ${
+        STYLES[status] ?? "border-line-strong bg-paper text-muted"
       }`}
     >
       {status.toLowerCase().replaceAll("_", " ")}

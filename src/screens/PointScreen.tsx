@@ -15,10 +15,16 @@ export function PointScreen({ userId, displayName }: Props) {
   const [notice, setNotice] = useState<Outcome | null>(null);
   const myPoint = useMemo(() => board.points.find((p) => isMine(p.owner, userId)), [board.points, userId]);
 
-  if (board.loading) return <p className="text-center text-sm text-stone-500">Loading…</p>;
+  if (board.loading) {
+    return (
+      <p className="py-10 text-center font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
+        Loading…
+      </p>
+    );
+  }
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-5">
       {notice && <Notice text={notice.message} tone={notice.ok ? "info" : "error"} onDismiss={() => setNotice(null)} />}
       {board.error && <Notice text={board.error} tone="error" />}
       {myPoint ? (
@@ -54,25 +60,35 @@ function CreatePoint({
   }
 
   return (
-    <form onSubmit={create} className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
-      <h2 className="font-semibold text-stone-900">Set up your collection point</h2>
-      <p className="text-sm text-stone-500">Volunteers see this name and address when they pick up.</p>
-      <input
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        placeholder="Name"
-        className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
-      />
-      <input
-        value={locationText}
-        onChange={(e) => setLocationText(e.target.value)}
-        placeholder="Address or directions"
-        className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
-      />
-      <button
-        disabled={busy || !name.trim()}
-        className="w-full rounded-xl bg-teal-700 py-2 font-semibold text-white disabled:opacity-40"
-      >
+    <form onSubmit={create} className="card space-y-4 p-5 sm:p-6">
+      <div>
+        <p className="kicker">Collection point</p>
+        <h2 className="mt-2 font-display text-[1.75rem] font-medium leading-none tracking-[-0.02em] text-ink">
+          Set up your collection point
+        </h2>
+        <p className="mt-2.5 text-[13px] leading-relaxed text-muted">
+          Volunteers see this name and address when they pick up.
+        </p>
+      </div>
+      <label className="block">
+        <span className="field-label">Name</span>
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Point name"
+          className="field-input"
+        />
+      </label>
+      <label className="block">
+        <span className="field-label">Address or directions</span>
+        <input
+          value={locationText}
+          onChange={(e) => setLocationText(e.target.value)}
+          placeholder="How volunteers find you"
+          className="field-input"
+        />
+      </label>
+      <button type="submit" disabled={busy || !name.trim()} className="btn btn-primary w-full">
         {busy ? "Saving…" : "Save point"}
       </button>
     </form>
@@ -131,23 +147,26 @@ function Stock({
 
   return (
     <>
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold tracking-tight text-stone-900">{point.name}</h2>
-          {point.locationText && <p className="text-sm text-stone-500">{point.locationText}</p>}
+          <p className="kicker">Collection point</p>
+          <h2 className="mt-2 font-display text-[2rem] font-medium leading-none tracking-[-0.02em] text-ink">
+            {point.name}
+          </h2>
+          {point.locationText && <p className="mt-2 text-[13.5px] text-muted">{point.locationText}</p>}
         </div>
-        <span className="rounded-full bg-teal-50 px-2.5 py-1 text-[11px] font-semibold text-teal-800">
-          Collection point
+        <span className="border border-ink/20 px-2.5 py-1 font-mono text-[9.5px] font-medium uppercase tracking-[0.1em] text-ink-2">
+          Stock ledger
         </span>
       </div>
 
-      <p className="rounded-xl border border-stone-200 bg-white px-3 py-2 text-[11px] leading-relaxed text-stone-600">
-        <strong className="font-semibold text-stone-800">Rule:</strong> stock counts are visible to
-        coordinators and volunteers, and every adjustment is logged. Do not enter personal details of
-        donors or visitors.
+      <p className="border-l-2 border-clay/60 bg-paper-2 px-3.5 py-2.5 text-[11.5px] leading-relaxed text-ink-2">
+        <strong className="font-semibold text-ink">Rule:</strong> stock counts are visible to coordinators
+        and volunteers, and every adjustment is logged. Do not enter personal details of donors or
+        visitors.
       </p>
 
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 gap-2.5">
         <StatCard label="Units in stock" value={totalUnits} tone="teal" />
         <StatCard label="Promised to pickups" value={totalPromised} />
         <StatCard label="Short items" value={shortRows} tone={shortRows > 0 ? "amber" : "default"} />
@@ -165,51 +184,48 @@ function Stock({
             const short = out > row.count;
             const promisedPct = Math.min(100, Math.round((out / Math.max(1, row.count)) * 100));
             return (
-              <article
-                key={row.id}
-                className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm"
-              >
+              <article key={row.id} className="border border-line bg-paper-2 p-4">
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-semibold text-stone-900">{itemLabel(row.itemType)}</p>
-                    <p
-                      className={`text-xs ${
-                        short ? "font-semibold text-red-700" : "text-stone-500"
-                      }`}
-                    >
+                    <p className="font-display text-[1.3rem] font-medium leading-tight tracking-[-0.012em] text-ink">
+                      {itemLabel(row.itemType)}
+                    </p>
+                    <p className={`mt-0.5 text-[12px] ${short ? "font-semibold text-danger" : "text-muted"}`}>
                       {out} promised to pickups
                     </p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-1.5">
                     <button
+                      type="button"
                       aria-label={`One less ${itemLabel(row.itemType)}`}
                       disabled={busy === row.id || row.count <= 0}
                       onClick={() => adjust(row.id, -1)}
-                      className="h-9 w-9 rounded-full border border-stone-300 text-lg font-semibold text-stone-700 transition hover:bg-stone-50 disabled:opacity-40"
+                      className="grid h-8 w-8 place-items-center border border-ink/25 text-[16px] font-medium leading-none text-ink transition hover:border-ink hover:bg-ink hover:text-paper-2 disabled:opacity-35"
                     >
                       −
                     </button>
-                    <span className="w-11 text-center text-xl font-bold tabular-nums text-stone-900">
+                    <span className="w-10 text-center font-display text-[1.6rem] font-medium tabular-nums leading-none text-ink">
                       {row.count}
                     </span>
                     <button
+                      type="button"
                       aria-label={`One more ${itemLabel(row.itemType)}`}
                       disabled={busy === row.id}
                       onClick={() => adjust(row.id, 1)}
-                      className="h-9 w-9 rounded-full border border-stone-300 text-lg font-semibold text-stone-700 transition hover:bg-stone-50 disabled:opacity-40"
+                      className="grid h-8 w-8 place-items-center border border-ink/25 text-[16px] font-medium leading-none text-ink transition hover:border-ink hover:bg-ink hover:text-paper-2 disabled:opacity-35"
                     >
                       +
                     </button>
                   </div>
                 </div>
 
-                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-stone-100">
+                <div className="mt-3.5 h-1.5 overflow-hidden bg-paper-3">
                   <div
-                    className={`h-full rounded-full ${short ? "bg-red-500" : "bg-teal-600"}`}
+                    className={`h-full ${short ? "bg-danger" : "bg-pine"}`}
                     style={{ width: `${promisedPct}%` }}
                   />
                 </div>
-                <p className="mt-1.5 text-[11px] text-stone-400">
+                <p className="mt-2 text-[11px] leading-snug text-muted">
                   {row.distributed ? `${row.distributed} distributed so far · ` : ""}
                   {Math.max(0, row.count - out)} available for new pickups
                 </p>
@@ -219,27 +235,27 @@ function Stock({
         </div>
       )}
 
-      <form
-        onSubmit={add}
-        className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm"
-      >
+      <form onSubmit={add} className="card space-y-4 p-5 sm:p-6">
         <div>
-          <h3 className="font-semibold text-stone-900">Add items</h3>
-          <p className="text-xs text-stone-500">
+          <p className="kicker">Stock in</p>
+          <h3 className="mt-2 font-display text-[1.55rem] font-medium leading-none tracking-[-0.015em] text-ink">
+            Add items
+          </h3>
+          <p className="mt-2 text-[12px] text-muted">
             Record items you have received or counted. Fields marked{" "}
-            <span className="font-semibold text-red-600">*</span> are mandatory.
+            <span className="font-semibold text-clay">*</span> are mandatory.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-3">
           <label className="min-w-0 flex-1">
-            <span className="text-[11px] font-medium text-stone-600">
-              Item type <span className="text-red-600">*</span>
+            <span className="field-label">
+              Item type <span className="text-clay">*</span>
             </span>
             <select
               value={itemType}
               onChange={(e) => setItemType(e.target.value as ItemType)}
               aria-label="Item type"
-              className="mt-0.5 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+              className="field-input"
             >
               {ITEM_TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -249,8 +265,8 @@ function Stock({
             </select>
           </label>
           <label className="w-28 shrink-0">
-            <span className="text-[11px] font-medium text-stone-600">
-              Quantity <span className="text-red-600">*</span>
+            <span className="field-label">
+              Quantity <span className="text-clay">*</span>
             </span>
             <input
               type="number"
@@ -260,14 +276,11 @@ function Stock({
               value={count}
               onChange={(e) => setCount(e.target.value)}
               required
-              className="mt-0.5 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+              className="field-input"
             />
           </label>
         </div>
-        <button
-          disabled={busy === "add" || !(Number(count) >= 1)}
-          className="w-full rounded-xl bg-teal-700 py-2.5 font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-40"
-        >
+        <button type="submit" disabled={busy === "add" || !(Number(count) >= 1)} className="btn btn-primary w-full">
           {busy === "add" ? "Adding…" : "Add"}
         </button>
       </form>

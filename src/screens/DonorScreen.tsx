@@ -129,24 +129,28 @@ export function DonorScreen({ userId, displayName }: Props) {
       : Number(quantity) >= 1 && (!!pointId || board.points.length > 0));
 
   return (
-    <section className="space-y-4">
-      <form onSubmit={submit} className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+    <section className="space-y-7">
+      <form onSubmit={submit} className="card space-y-4 p-5 sm:p-6">
         <div>
-          <h2 className="font-semibold text-stone-900">Make a contribution</h2>
-          <p className="mt-0.5 text-xs leading-relaxed text-stone-500">
-            Fields marked <span className="font-semibold text-red-600">*</span> are mandatory.
-            Contributions are recorded for transparency; the platform does not process payments or
-            issue tax receipts.
+          <p className="kicker">Contribution</p>
+          <h2 className="mt-2 font-display text-[1.75rem] font-medium leading-none tracking-[-0.02em] text-ink">
+            Make a contribution
+          </h2>
+          <p className="mt-2.5 text-[12px] leading-relaxed text-muted">
+            Fields marked <span className="font-semibold text-clay">*</span> are mandatory.
+            Contributions are recorded for transparency; the platform does not process payments or issue
+            tax receipts.
           </p>
         </div>
-        <div className="grid grid-cols-2 rounded-xl bg-stone-200 p-1 text-sm font-semibold">
+
+        <div className="grid grid-cols-2 border border-line bg-paper p-1 text-[12.5px] font-semibold">
           {(["MONETARY", "PHYSICAL"] as const).map((type) => (
             <button
               type="button"
               key={type}
               onClick={() => setDonationType(type)}
-              className={`rounded-lg py-1.5 transition ${
-                donationType === type ? "bg-white text-stone-900 shadow-sm" : "text-stone-500"
+              className={`rounded-[2px] py-2 transition ${
+                donationType === type ? "bg-ink text-paper-2" : "text-muted hover:text-ink"
               }`}
             >
               {type === "MONETARY" ? "Money" : "Physical items"}
@@ -155,24 +159,24 @@ export function DonorScreen({ userId, displayName }: Props) {
         </div>
 
         <label className="block">
-          <span className="text-[11px] font-medium text-stone-600">
-            Donor / organisation name <span className="text-red-600">*</span>
+          <span className="field-label">
+            Donor / organisation name <span className="text-clay">*</span>
           </span>
           <input
             value={donorName}
             onChange={(e) => setDonorName(e.target.value)}
             required
             placeholder="How you want to be listed"
-            className="mt-0.5 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+            className="field-input"
           />
         </label>
 
         {donationType === "MONETARY" ? (
           <>
-            <div className="flex gap-2">
+            <div className="flex gap-3">
               <label className="min-w-0 flex-1">
-                <span className="text-[11px] font-medium text-stone-600">
-                  Amount (₹) <span className="text-red-600">*</span>
+                <span className="field-label">
+                  Amount (₹) <span className="text-clay">*</span>
                 </span>
                 <input
                   type="number"
@@ -182,18 +186,18 @@ export function DonorScreen({ userId, displayName }: Props) {
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   required
-                  className="mt-0.5 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+                  className="field-input"
                 />
               </label>
               <label className="min-w-0 flex-1">
-                <span className="text-[11px] font-medium text-stone-600">
-                  Category <span className="text-red-600">*</span>
+                <span className="field-label">
+                  Category <span className="text-clay">*</span>
                 </span>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value as DonationCategory)}
                   aria-label="Contribution category"
-                  className="mt-0.5 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+                  className="field-input"
                 >
                   {DONATION_CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -204,9 +208,9 @@ export function DonorScreen({ userId, displayName }: Props) {
               </label>
             </div>
 
-            <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold text-stone-600">Budget preferences (optional)</p>
+            <div className="border border-line bg-paper p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="kicker-muted">Budget preferences (optional)</p>
                 <button
                   type="button"
                   onClick={() =>
@@ -215,15 +219,16 @@ export function DonorScreen({ userId, displayName }: Props) {
                       { category: "FOOD_ESSENTIALS", amount: "" },
                     ])
                   }
-                  className="text-xs font-semibold text-teal-700"
+                  className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-clay-dark transition hover:text-ink"
                 >
                   + Add priority
                 </button>
               </div>
               {budgetLines.map((line, index) => (
-                <div key={index} className="mt-2 flex gap-2">
+                <div key={index} className="mt-2.5 flex gap-2">
                   <select
                     value={line.category}
+                    aria-label={`Priority ${index + 1} category`}
                     onChange={(e) =>
                       setBudgetLines((lines) =>
                         lines.map((l, i) =>
@@ -231,7 +236,7 @@ export function DonorScreen({ userId, displayName }: Props) {
                         ),
                       )
                     }
-                    className="flex-1 rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs"
+                    className="field-input min-w-0 flex-1 py-1.5 text-xs"
                   >
                     {DONATION_CATEGORIES.map((c) => (
                       <option key={c} value={c}>
@@ -243,18 +248,20 @@ export function DonorScreen({ userId, displayName }: Props) {
                     type="number"
                     min={1}
                     placeholder="₹"
+                    aria-label={`Priority ${index + 1} amount`}
                     value={line.amount}
                     onChange={(e) =>
                       setBudgetLines((lines) =>
                         lines.map((l, i) => (i === index ? { ...l, amount: e.target.value } : l)),
                       )
                     }
-                    className="w-24 rounded-lg border border-stone-300 px-2 py-1.5 text-xs"
+                    className="field-input w-24 py-1.5 text-xs"
                   />
                   <button
                     type="button"
+                    aria-label={`Remove priority ${index + 1}`}
                     onClick={() => setBudgetLines((lines) => lines.filter((_, i) => i !== index))}
-                    className="px-2 text-xs text-stone-500"
+                    className="border border-line px-2.5 text-[12px] text-muted transition hover:border-ink hover:text-ink"
                   >
                     ✕
                   </button>
@@ -264,16 +271,16 @@ export function DonorScreen({ userId, displayName }: Props) {
           </>
         ) : (
           <>
-            <div className="flex gap-2">
+            <div className="flex gap-3">
               <label className="min-w-0 flex-1">
-                <span className="text-[11px] font-medium text-stone-600">
-                  Item type <span className="text-red-600">*</span>
+                <span className="field-label">
+                  Item type <span className="text-clay">*</span>
                 </span>
                 <select
                   value={itemType}
                   onChange={(e) => setItemType(e.target.value as ItemType)}
                   aria-label="Item type"
-                  className="mt-0.5 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+                  className="field-input"
                 >
                   {ITEM_TYPES.map((t) => (
                     <option key={t} value={t}>
@@ -283,8 +290,8 @@ export function DonorScreen({ userId, displayName }: Props) {
                 </select>
               </label>
               <label className="w-24 shrink-0">
-                <span className="text-[11px] font-medium text-stone-600">
-                  Qty <span className="text-red-600">*</span>
+                <span className="field-label">
+                  Qty <span className="text-clay">*</span>
                 </span>
                 <input
                   type="number"
@@ -294,19 +301,19 @@ export function DonorScreen({ userId, displayName }: Props) {
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
                   required
-                  className="mt-0.5 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+                  className="field-input"
                 />
               </label>
             </div>
             <label className="block">
-              <span className="text-[11px] font-medium text-stone-600">
-                Drop-off collection point <span className="text-red-600">*</span>
+              <span className="field-label">
+                Drop-off collection point <span className="text-clay">*</span>
               </span>
               <select
                 value={pointId || board.points[0]?.id || ""}
                 onChange={(e) => setPointId(e.target.value)}
                 aria-label="Drop-off collection point"
-                className="mt-0.5 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+                className="field-input"
               >
                 {board.points.length === 0 && <option value="">No collection points yet</option>}
                 {board.points.map((p) => (
@@ -321,50 +328,42 @@ export function DonorScreen({ userId, displayName }: Props) {
         )}
 
         <label className="block">
-          <span className="text-[11px] font-medium text-stone-600">Note (optional)</span>
+          <span className="field-label">Note (optional)</span>
           <input
             value={note}
             onChange={(e) => setNote(e.target.value)}
             maxLength={200}
             placeholder="Anything the team should know"
-            className="mt-0.5 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-teal-600 focus:outline-none"
+            className="field-input"
           />
         </label>
 
-        <label className="flex items-start gap-2.5 rounded-xl border border-stone-200 bg-stone-50 p-3">
+        <label className="flex items-start gap-2.5 border border-line bg-paper p-3.5">
           <input
             type="checkbox"
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
             required
             aria-required="true"
-            className="mt-0.5 h-4 w-4 shrink-0 accent-teal-700"
+            className="mt-0.5 h-4 w-4 shrink-0"
           />
-          <span className="text-xs leading-relaxed text-stone-600">
-            <strong className="font-semibold text-stone-800">Mandatory declaration.</strong> I confirm
-            this contribution record is accurate. I understand my donor name, contribution type and
+          <span className="text-[12px] leading-relaxed text-ink-2">
+            <strong className="font-semibold text-ink">Mandatory declaration.</strong> I confirm this
+            contribution record is accurate. I understand my donor name, contribution type and
             utilisation may appear in transparency records visible to signed-in users, while my email
             stays private. See the{" "}
-            <a
-              href="/privacy"
-              target="_blank"
-              rel="noreferrer"
-              className="font-semibold text-teal-700 underline underline-offset-2"
-            >
+            <a href="/privacy" target="_blank" rel="noreferrer" className="link-underline">
               Privacy Policy
             </a>
             .
           </span>
         </label>
 
-        <button
-          disabled={busy || !valid}
-          className="w-full rounded-xl bg-teal-700 py-2.5 font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-40"
-        >
+        <button type="submit" disabled={busy || !valid} className="btn btn-primary w-full">
           {busy ? "Recording…" : donationType === "MONETARY" ? "Record money contribution" : "Record item donation"}
         </button>
         {!consent && (
-          <p className="text-center text-[11px] text-stone-500">
+          <p className="text-center text-[11.5px] text-muted">
             Confirm the mandatory declaration to enable recording.
           </p>
         )}
@@ -373,104 +372,128 @@ export function DonorScreen({ userId, displayName }: Props) {
       {notice && <Notice text={notice.message} tone={notice.ok ? "info" : "error"} onDismiss={() => setNotice(null)} />}
       {board.error && <Notice text={board.error} tone="error" />}
 
-      <div className="flex items-baseline justify-between gap-2 pt-1">
-        <h2 className="text-base font-bold text-stone-900">Your impact</h2>
-        <span className="text-[11px] text-stone-400">Live totals</span>
-      </div>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        <StatCard label="Total contributed" value={`₹${totalMonetary.toLocaleString("en-IN")}`} />
-        <StatCard label="Utilized" value={`₹${utilized.toLocaleString("en-IN")}`} tone="teal" />
-        <StatCard label="Remaining balance" value={`₹${remaining.toLocaleString("en-IN")}`} />
-        <StatCard label="Physical items donated" value={String(physicalItems)} />
-        <StatCard label="Communities supported" value={String(communities.size)} tone="teal" />
-        <StatCard label="Pending deliveries" value={String(pendingDeliveries)} />
+      <div>
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink/25 pb-3">
+          <h2 className="font-display text-[1.75rem] font-medium leading-none tracking-[-0.018em] text-ink">
+            Your impact
+          </h2>
+          <span className="font-mono text-[10px] font-medium uppercase tracking-[0.09em] text-muted">
+            Live totals
+          </span>
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <StatCard label="Total contributed" value={`₹${totalMonetary.toLocaleString("en-IN")}`} />
+          <StatCard label="Utilized" value={`₹${utilized.toLocaleString("en-IN")}`} tone="teal" />
+          <StatCard label="Remaining balance" value={`₹${remaining.toLocaleString("en-IN")}`} />
+          <StatCard label="Physical items donated" value={String(physicalItems)} />
+          <StatCard label="Communities supported" value={String(communities.size)} tone="teal" />
+          <StatCard label="Pending deliveries" value={String(pendingDeliveries)} />
+        </div>
       </div>
 
-      <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
-        <h3 className="text-sm font-semibold text-stone-900">Your preferences</h3>
+      <div className="border border-line bg-paper-2 p-4 sm:p-5">
+        <h3 className="kicker">Your preferences</h3>
         {myBudgets.length === 0 ? (
-          <p className="mt-1 text-xs text-stone-500">No category budgets set.</p>
+          <p className="mt-2.5 text-[12.5px] text-muted">No category budgets set.</p>
         ) : (
-          <ul className="mt-2 space-y-1 text-sm">
+          <ul className="mt-3 space-y-0">
             {myBudgets.map((b) => (
-              <li key={b.id} className="flex justify-between gap-2">
-                <span className="text-stone-600">
-                  Priority {b.priority} · {categoryLabel(b.category)}
+              <li
+                key={b.id}
+                className="flex items-baseline justify-between gap-3 border-b border-line py-2.5 text-[13px] last:border-b-0 last:pb-0 first:pt-0"
+              >
+                <span className="text-ink-2">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+                    Priority {b.priority}
+                  </span>{" "}
+                  · {categoryLabel(b.category)}
                 </span>
-                <span className="font-medium text-stone-900">₹{b.budgetAmount.toLocaleString("en-IN")}</span>
+                <span className="font-mono text-[13px] font-semibold text-ink">
+                  ₹{b.budgetAmount.toLocaleString("en-IN")}
+                </span>
               </li>
             ))}
           </ul>
         )}
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <div className="space-y-3">
-          <h2 className="text-base font-bold text-stone-900">Verified delivery records</h2>
-          {board.loading ? (
-            <p className="text-center text-sm text-stone-500">Loading…</p>
-          ) : deliveries.length === 0 ? (
-            <EmptyState
-              title="No deliveries yet"
-              hint="Completed deliveries will appear here with verification details."
-            />
-          ) : (
-            deliveries.slice(0, 8).map((pickup) => {
-              const need = board.needById.get(pickup.needId);
-              return (
-                <article
-                  key={pickup.id}
-                  className="rounded-2xl border border-stone-200 bg-white p-3.5 shadow-sm"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-sm font-semibold text-stone-900">
-                      {pickup.quantity} {itemLabel(pickup.itemType).toLowerCase()}
+      <div className="grid gap-8 lg:grid-cols-2 lg:gap-10">
+        <div>
+          <div className="flex items-baseline justify-between gap-2 border-b border-ink/25 pb-3">
+            <h2 className="font-display text-[1.55rem] font-medium leading-none tracking-[-0.015em] text-ink">
+              Verified delivery records
+            </h2>
+            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">Proof</span>
+          </div>
+          <div className="mt-4 space-y-3">
+            {board.loading ? (
+              <p className="py-6 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+                Loading…
+              </p>
+            ) : deliveries.length === 0 ? (
+              <EmptyState
+                title="No deliveries yet"
+                hint="Completed deliveries will appear here with verification details."
+              />
+            ) : (
+              deliveries.slice(0, 8).map((pickup) => {
+                const need = board.needById.get(pickup.needId);
+                return (
+                  <article key={pickup.id} className="border border-line bg-paper-2 p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="font-display text-[1.3rem] font-medium leading-tight tracking-[-0.012em] text-ink">
+                        {pickup.quantity} {itemLabel(pickup.itemType).toLowerCase()}
+                      </p>
+                      <StatusBadge status={pickup.status ?? "DELIVERED"} />
+                    </div>
+                    <p className="mt-1.5 text-[12.5px] text-muted">
+                      {board.pointById.get(pickup.pointId)?.name ?? "Collection point"}
+                      <span aria-hidden="true" className="mx-1.5 text-clay">
+                        →
+                      </span>
+                      {need?.shelterName ?? "Community"}
                     </p>
-                    <StatusBadge status={pickup.status ?? "DELIVERED"} />
-                  </div>
-                  <p className="mt-1 text-xs text-stone-500">
-                    {board.pointById.get(pickup.pointId)?.name ?? "Collection point"} →
-                    {" "}
-                    {need?.shelterName ?? "Community"}
-                  </p>
-                  <p className="mt-1 text-[11px] text-stone-400">
-                    {pickup.verificationCode ? `Code ${pickup.verificationCode} · ` : ""}
-                    {pickup.recipientName ? `Received by ${pickup.recipientName} · ` : ""}
-                    {pickup.deliveredAt
-                      ? new Date(pickup.deliveredAt).toLocaleString()
-                      : "Delivered"}
-                  </p>
-                </article>
-              );
-            })
-          )}
+                    <p className="mt-2 border-t border-dashed border-line pt-2 font-mono text-[10px] uppercase tracking-[0.06em] text-muted">
+                      {pickup.verificationCode ? `Code ${pickup.verificationCode} · ` : ""}
+                      {pickup.recipientName ? `${pickup.recipientName} · ` : ""}
+                      {pickup.deliveredAt ? new Date(pickup.deliveredAt).toLocaleString() : "Delivered"}
+                    </p>
+                  </article>
+                );
+              })
+            )}
+          </div>
         </div>
 
-        <div className="space-y-3">
-          <h2 className="text-base font-bold text-stone-900">Your contributions</h2>
-          {myDonations.length === 0 ? (
-            <EmptyState
-              title="No contributions yet"
-              hint="Contribute money or items above to start tracking your impact."
-            />
-          ) : (
-            myDonations.map((d) => (
-              <article
-                key={d.id}
-                className="rounded-2xl border border-stone-200 bg-white p-3.5 shadow-sm"
-              >
-                <p className="text-sm font-semibold text-stone-900">
-                  {d.donationType === "MONETARY"
-                    ? `₹${(d.amount ?? 0).toLocaleString("en-IN")} · ${categoryLabel(d.category)}`
-                    : `${d.quantity ?? 0} ${itemLabel(d.itemType).toLowerCase()}`}
-                </p>
-                {d.note && <p className="mt-1 text-xs text-stone-500">{d.note}</p>}
-                <p className="mt-1 text-[11px] text-stone-400">
-                  {d.createdAt ? new Date(d.createdAt).toLocaleString() : "Just now"}
-                </p>
-              </article>
-            ))
-          )}
+        <div>
+          <div className="flex items-baseline justify-between gap-2 border-b border-ink/25 pb-3">
+            <h2 className="font-display text-[1.55rem] font-medium leading-none tracking-[-0.015em] text-ink">
+              Your contributions
+            </h2>
+            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">Ledger</span>
+          </div>
+          <div className="mt-4 space-y-3">
+            {myDonations.length === 0 ? (
+              <EmptyState
+                title="No contributions yet"
+                hint="Contribute money or items above to start tracking your impact."
+              />
+            ) : (
+              myDonations.map((d) => (
+                <article key={d.id} className="border border-line bg-paper-2 p-4">
+                  <p className="text-[13.5px] font-semibold text-ink">
+                    {d.donationType === "MONETARY"
+                      ? `₹${(d.amount ?? 0).toLocaleString("en-IN")} · ${categoryLabel(d.category)}`
+                      : `${d.quantity ?? 0} ${itemLabel(d.itemType).toLowerCase()}`}
+                  </p>
+                  {d.note && <p className="mt-1 text-[12px] leading-snug text-muted">{d.note}</p>}
+                  <p className="mt-2 font-mono text-[9.5px] uppercase tracking-[0.07em] text-muted">
+                    {d.createdAt ? new Date(d.createdAt).toLocaleString() : "Just now"}
+                  </p>
+                </article>
+              ))
+            )}
+          </div>
         </div>
       </div>
     </section>
